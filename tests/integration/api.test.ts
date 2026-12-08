@@ -66,6 +66,16 @@ describe('the page', () => {
     expect(html).toContain('/app.js');
   });
 
+  test('the page forbids proxies from rewriting it, so Cloudflare injects no analytics script', async () => {
+    for (const path of ['/', '/whatever']) {
+      for (const encoding of ['identity', 'gzip']) {
+        const res = await fetch(`${app.url}${path}`, { headers: { 'Accept-Encoding': encoding }, decompress: false });
+        const directives = (res.headers.get('cache-control') ?? '').split(',').map((d) => d.trim());
+        expect(directives).toEqual(expect.arrayContaining(['public', 'no-cache', 'no-transform']));
+      }
+    }
+  });
+
   test('the bundle and the icon are served', async () => {
     const js = await fetch(`${app.url}/app.js`);
     expect(js.status).toBe(200);

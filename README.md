@@ -129,9 +129,14 @@ Never point it at `./data` itself, where `bun run dev` keeps its database: SQLit
 coordinate between the dev server and a container, so the two must never open the same file.
 
 The image does not terminate TLS: put it behind the host's HTTPS or a reverse proxy, because a
-phone won't use the microphone otherwise. To back up, copy `speak-english.sqlite` from the
-data folder while the app is stopped, or run `sqlite3 speak-english.sqlite ".backup backup.sqlite"`
-while it is running.
+phone won't use the microphone otherwise.
+
+The page is sent with `Cache-Control: public, no-cache, no-transform`, so a proxy such as
+Cloudflare doesn't rewrite it, for example to inject its Web Analytics script, which the CSP
+would block.
+
+To back up, copy `speak-english.sqlite` from the data folder while the app is stopped, or run
+`sqlite3 speak-english.sqlite ".backup backup.sqlite"` while it is running.
 
 ## Tests
 

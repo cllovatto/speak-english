@@ -39,7 +39,7 @@ export function createServer(options: ServerOptions) {
       return new Response(entry.bytes, { headers: { ...headers, 'Content-Encoding': 'gzip' } });
     };
 
-  const page = file(resolve(publicDir, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
+  const page = file(resolve(publicDir, 'index.html'), 'text/html; charset=utf-8', 'public, no-cache, no-transform');
 
   let server: ReturnType<typeof Bun.serve> | undefined;
   const api = createApi({
