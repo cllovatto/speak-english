@@ -1,0 +1,29 @@
+{
+  "name": "speak-english",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "dev": "bun run build && bun run --hot src/server/main.ts",
+    "start": "bun src/server/main.ts",
+    "build": "bun run scripts/build.ts",
+    "typecheck": "bun check",
+    "fmt": "bun fmt --no-script",
+    "test": "bun run test:unit && bun run test:dom && bun run test:integration && bun run test:e2e",
+    "test:unit": "bun test tests/unit",
+    "test:dom": "bun test --preload ./tests/dom/happydom.ts tests/dom",
+    "test:integration": "bun test --timeout 20000 tests/integration",
+    "test:e2e": "bun run build && bun test --timeout 60000 tests/e2e",
+    "test:e2e:headed": "bun run build && BUN_CHROME_PATH=./scripts/chrome-headed.sh bun test --timeout 60000 tests/e2e"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.14.0",
+    "@types/bun": "^1.4.5",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  }
+}
