@@ -1,8 +1,3 @@
-/**
- * Migrations and the store against a real SQLite file. Integration tier: it needs the
- * database and the file system.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -79,7 +74,6 @@ describe('the store', () => {
     expect(store.submissionAudio(1)).toBeNull();
   });
 
-  /* The trap the store's header names: a replace that deleted first would cascade. */
   test('replacing the audio keeps the feedback on it', () => {
     const { store } = fresh();
     store.saveSubmission(0, { bytes: fakeAudio(1), mime: 'audio/webm', durationMs: 1000 });

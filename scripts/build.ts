@@ -1,13 +1,3 @@
-/**
- * Client build: the page's bundle, to dist/app.js.
- *
- * Lit and every component in one file, so the phone waits on one request. Minified in
- * production; with a linked source map otherwise.
- *
- * `bun scripts/build.ts <outdir>` builds elsewhere, which is how the e2e tier gets a
- * bundle of its own without racing a dev server for dist/.
- */
-
 import { rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -15,7 +5,6 @@ const ROOT = resolve(import.meta.dir, '..');
 const outdir = resolve(process.argv[2] ?? resolve(ROOT, 'dist'));
 const production = Bun.env['NODE_ENV'] === 'production';
 
-/* A production build writes no map, and a stale one from a development build would still be served. */
 rmSync(resolve(outdir, 'app.js.map'), { force: true });
 
 const result = await Bun.build({

@@ -1,7 +1,3 @@
-/**
- * Entry point: configuration, database, migrations, server.
- */
-
 import { loadConfig } from './config.ts';
 import { migrate, openDatabase } from './db.ts';
 import { createServer } from './server.ts';

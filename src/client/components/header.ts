@@ -1,13 +1,3 @@
-/**
- * The page header: who it is for, what the challenge is, and a microphone that is
- * listening.
- *
- * Two kinds of motion. An entrance, once per visit: the card rises in and its lines
- * follow one after another. And a loop that never asks for attention: an equaliser
- * breathing, rings leaving the microphone, a light drifting across. The loop is paused
- * for anyone who asked their system for less motion.
- */
-
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
@@ -45,7 +35,6 @@ export class SeHeader extends LitElement {
         }
       }
 
-      /* A warm light drifting behind the text. */
       .glow {
         position: absolute;
         z-index: -1;
@@ -102,7 +91,6 @@ export class SeHeader extends LitElement {
         background: var(--c-accent);
       }
 
-      /* The microphone, top right, with rings leaving it. */
       .mic {
         position: absolute;
         right: 18px;
@@ -157,7 +145,6 @@ export class SeHeader extends LitElement {
         height: 24px;
       }
 
-      /* An equaliser along the bottom edge: the sound of a voice, in bars. */
       .eq {
         display: flex;
         align-items: flex-end;

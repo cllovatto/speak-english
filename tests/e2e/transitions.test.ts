@@ -1,13 +1,3 @@
-/**
- * The brief: every change to the page is a transition, never a jump. Each test makes
- * one change the way a person would and reads the page within a frame or two, while the
- * change is still moving, to see that something animates and where.
- *
- * E2E tier: whether a CSS transition actually runs is a fact about a real browser's
- * style engine; HappyDOM runs none. The rules on the stylesheets' text are in
- * tests/unit/motion.test.ts.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import {
@@ -33,7 +23,6 @@ interface Running {
   readonly target: string;
 }
 
-/** The finite animations running right after `act`, read before they finish. */
 async function during(act: () => Promise<void>, under = 'document'): Promise<Running[]> {
   await act();
   await Bun.sleep(30);
@@ -48,13 +37,11 @@ describe('every change animates', () => {
   test('the header arrives, and keeps a gentle loop going', async () => {
     view = await g.view();
     const header = `${APP}.querySelector('se-header').shadowRoot`;
-    /* The loops are infinite, so they are running whatever the test's timing. */
     const loops = await evaluate<Running[]>(
       view,
       RUNNING(`document.querySelector('se-app').shadowRoot.querySelector('se-header')`),
     );
     expect(names(loops.filter((a) => a.infinite))).toEqual(expect.arrayContaining(['bob', 'drift', 'eq', 'ring']));
-    /* The entrance ran on load: reload and catch it. */
     const entrance = await during(async () => {
       await view.navigate(`${g.url()}/`);
       await waitUntil(view, `!!${header}`);
@@ -66,7 +53,6 @@ describe('every change animates', () => {
     await waitUntil(view, `!!${APP}.querySelector('se-login')`);
     await settle(view);
     await signIn(view, 'student');
-    /* signIn settles, so the swap is read on the way back out instead. */
     const running = await during(() => tap(view, inApp('logout')));
     expect(running.length).toBeGreaterThan(0);
     await signIn(view, 'student');
@@ -75,7 +61,6 @@ describe('every change animates', () => {
   test('a mission opens and closes by sliding, and its chevron turns', async () => {
     const opening = await during(() => tap(view, inMission(0, 'mission-toggle')), MISSION_HOST(0));
     expect(names(opening)).toEqual(expect.arrayContaining(['grid-template-rows', 'opacity', 'transform']));
-    /* Its scene plays only while open. */
     const scene = await evaluate<Running[]>(view, RUNNING(`${MISSION(0)}.querySelector('se-scene')`));
     expect(scene.some((a) => a.infinite)).toBe(true);
     const closing = await during(() => tap(view, inMission(0, 'mission-toggle')), MISSION_HOST(0));
@@ -89,8 +74,6 @@ describe('every change animates', () => {
 
   test('the recorder’s states arrive instead of appearing', async () => {
     await openMission(view, 0);
-    /* Each state waits on the browser (the microphone, the encoder), so the read waits for
-       the new state to exist and catches its entrance then. */
     const recorder = `${MISSION(0)}.querySelector('se-recorder')`;
     const recording = await during(async () => {
       await tap(view, inRecorder(0, 'record'));
@@ -108,7 +91,6 @@ describe('every change animates', () => {
   test('sending fills the bar, and the next mission celebrates its unlock', async () => {
     const running = await during(() => tap(view, inRecorder(0, 'send')));
     await waitUntil(view, `${MISSION_HOST(1)}.status === 'open'`);
-    /* The unlock is 700ms; the bar 600ms; both still running a frame or two after the answer. */
     const after = await evaluate<Running[]>(view, RUNNING());
     expect(names([...running, ...after])).toEqual(expect.arrayContaining(['unlock']));
     expect(names([...running, ...after]).some((n) => n === 'transform')).toBe(true);

@@ -1,11 +1,3 @@
-/**
- * Record, listen, send. Used by the student for a mission's audio and by the teacher for
- * a spoken reply; `kind` picks the words, `upload` does the sending.
- *
- * A take lives only in memory until it is sent: nothing reaches the server, or the
- * teacher, until the student chooses to send it.
- */
-
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
@@ -23,7 +15,6 @@ export interface ExistingAudio {
   readonly durationMs: number;
 }
 
-/** How a recording starts; swapped for a fake in the DOM tier, which has no microphone. */
 export type Start = (maxMs: number) => Promise<Recording>;
 
 @customElement('se-recorder')
@@ -77,7 +68,6 @@ export class SeRecorder extends LitElement {
         height: 26px;
       }
 
-      /* Rings that leave the button while it records: the one sign a glance needs. */
       .mic[data-recording] button::before,
       .mic[data-recording] button::after {
         content: '';
@@ -157,7 +147,6 @@ export class SeRecorder extends LitElement {
 
   @property() kind: 'student' | 'teacher' = 'student';
   @property({ attribute: false }) existing: ExistingAudio | null = null;
-  /** The stored audio can no longer be replaced. */
   @property({ type: Boolean }) frozen = false;
   @property({ attribute: false }) upload: ((take: Take) => Promise<void>) | null = null;
   @property({ attribute: false }) fetchAudio: ((path: string) => Promise<Blob>) | null = null;
@@ -221,8 +210,6 @@ export class SeRecorder extends LitElement {
     }
   }
 
-  /* The meter and the clock are written straight to the elements each frame: through
-     Lit state they would re-render the whole recorder sixty times a second. */
   private meter = (): void => {
     const recording = this.recording;
     if (!recording) return;
@@ -254,8 +241,6 @@ export class SeRecorder extends LitElement {
 
   private micButton(recording: boolean) {
     const label = recording ? t.recorder.stop : this.existing || this.take ? t.recorder.retake : t.recorder.start;
-    /* Keyed by the state, so going from ready to recording is new DOM and arrives with .enter
-       rather than swapping an icon in place. */
     return keyed(
       recording,
       html`

@@ -1,7 +1,3 @@
-/**
- * The mission content. Unit tier: it is a constant, read without a DOM or a database.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import {

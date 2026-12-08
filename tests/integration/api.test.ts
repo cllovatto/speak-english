@@ -1,8 +1,3 @@
-/**
- * The HTTP API end to end over real fetches: sign-in, the unlock rule, uploads, feedback.
- * Integration tier: it needs the server, the database and the file system, not a browser.
- */
-
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { rmSync } from 'node:fs';
 
@@ -22,7 +17,6 @@ afterAll(() => {
   rmSync(dist, { recursive: true, force: true });
 });
 
-/** A client that keeps its own cookie, like a browser on one device. */
 class Client {
   cookie = '';
 
@@ -202,7 +196,6 @@ describe('the student', () => {
   });
 });
 
-/* One story, in order: each step depends on the one before, as it does for the student. */
 describe('a mission from recording to feedback', () => {
   let student: Client;
   let teacher: Client;
@@ -288,7 +281,6 @@ describe('a mission from recording to feedback', () => {
   });
 });
 
-/* Last, because it locks this server's sign-in for a minute. */
 describe('the sign-in limit', () => {
   test('five wrong PINs a minute, then even the right one waits', async () => {
     const c = new Client();

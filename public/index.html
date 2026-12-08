@@ -7,11 +7,6 @@
     <title>André | English Speaking Challenge</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      /*
-       * The palette, "Dino Jungle": deep forest green, a warm amber accent, a jade for
-       * anything done. Defined once here; custom properties inherit into every shadow
-       * root, so the components read these and never hold a colour of their own.
-       */
       :root {
         color-scheme: light dark;
         --c-bg: #f5f6f0;
@@ -74,7 +69,6 @@
         background: var(--c-bg);
       }
 
-      /* Before the bundle defines the element, the page is the background, not a flash of nothing. */
       se-app:not(:defined) {
         display: block;
         min-height: 100dvh;

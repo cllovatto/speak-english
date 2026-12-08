@@ -1,14 +1,3 @@
-/**
- * The JSON API. Every route after sign-in answers with the whole progress, so the page
- * replaces its state from the server's word instead of patching it and drifting.
- *
- * Who may do what:
- * - the student writes drafts and sends audio, on unlocked missions only, and may
- *   replace the audio until the teacher has given feedback;
- * - the teacher writes feedback, text and optional audio, on missions with audio;
- * - both read everything.
- */
-
 import { isMissionIndex } from '../shared/missions.ts';
 import { canRecord, isUnlocked } from '../shared/progress.ts';
 import { LIMITS, baseType, isAudioType, type Role } from '../shared/wire.ts';
@@ -29,7 +18,6 @@ export interface ApiContext {
   readonly config: Config;
   readonly store: Store;
   readonly limiter: Limiter;
-  /** The caller's address, for the sign-in limit. */
   readonly ip: (req: Request) => string;
 }
 
@@ -40,7 +28,6 @@ export const json = (data: unknown, status = 200, headers: Record<string, string
 
 export const fail = (status: number, error: string): Response => json({ error }, status);
 
-/** The body as JSON, only when it says it is: a cross-site form cannot send that type without a preflight. */
 async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   if (baseType(req.headers.get('content-type') ?? '') !== 'application/json') return null;
   try {
@@ -51,7 +38,6 @@ async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
-/** The uploaded audio, or the response that refuses it. */
 async function readAudio(req: Request): Promise<Audio | Response> {
   const type = req.headers.get('content-type') ?? '';
   if (!isAudioType(type)) return fail(415, 'expected an audio body');
@@ -61,7 +47,6 @@ async function readAudio(req: Request): Promise<Audio | Response> {
   if (bytes.byteLength === 0) return fail(400, 'empty audio');
   if (bytes.byteLength > LIMITS.maxAudioBytes) return fail(413, 'audio too large');
   const durationMs = Number(req.headers.get('x-duration-ms'));
-  /* The browser's own measure of what it recorded; a little over the cap is the recorder stopping a frame late. */
   if (!Number.isFinite(durationMs) || durationMs < 0 || durationMs > LIMITS.maxRecordingMs + 5_000) {
     return fail(400, 'missing or invalid X-Duration-Ms');
   }
@@ -87,7 +72,6 @@ export function createApi(ctx: ApiContext) {
 
   const progress = (role: Role): Response => json({ role, missions: store.progress() });
 
-  /** A route for signed-in callers, optionally one role only, with the mission parameter checked. */
   const mission =
     (only: Role | null, run: (mission: number, role: Role, req: Request) => Response | Promise<Response>): Handler =>
     (req) => {
@@ -99,7 +83,6 @@ export function createApi(ctx: ApiContext) {
       return run(index, role, req);
     };
 
-  /** The student's writes, refused on a mission still locked. */
   const unlocked = (index: number): Response | null =>
     isUnlocked(index, store.progress()) ? null : fail(403, 'mission locked');
 

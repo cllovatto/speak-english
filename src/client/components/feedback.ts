@@ -1,10 +1,3 @@
-/**
- * The teacher's space in a mission: a comment and an optional spoken reply.
- *
- * The teacher edits it; the student reads it. Before the student has sent audio there is
- * nothing to give feedback on, and both see a line saying so.
- */
-
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
@@ -107,7 +100,6 @@ export class SeFeedback extends LitElement {
   @property({ type: Number }) mission = 0;
   @property() viewer: Role = 'student';
   @property({ attribute: false }) feedback: FeedbackInfo | null = null;
-  /** Whether the student has sent audio; feedback is about that audio. */
   @property({ type: Boolean, attribute: 'has-submission' }) hasSubmission = false;
   @property({ attribute: false }) api: Api | null = null;
 

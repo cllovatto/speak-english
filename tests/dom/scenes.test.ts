@@ -1,12 +1,3 @@
-/**
- * The mission scenes, rendered from props.
- *
- * DOM tier: what is checked is the markup se-scene renders for a mission and the
- * attribute it reflects, which HappyDOM can show without a browser. Whether a scene
- * actually moves when it plays, and stands still otherwise, needs real animation timing
- * and belongs to the e2e tier.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/scene.ts';
@@ -21,7 +12,6 @@ const mount = async (mission: number) => {
   return el;
 };
 
-/* Lit's part markers are comments, the same in every template; only the drawing counts. */
 const drawing = (el: HTMLElement): string =>
   (el.shadowRoot?.querySelector('svg')?.innerHTML ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
 

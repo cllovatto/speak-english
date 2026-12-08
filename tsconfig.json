@@ -5,15 +5,12 @@
     "module": "Preserve",
     "moduleDetection": "force",
     "moduleResolution": "bundler",
-    /* Bun resolves .ts specifiers at runtime, so imports carry the real extension. */
     "allowImportingTsExtensions": true,
     "allowJs": true,
 
-    /* Lit decorators. */
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
 
-    /* Strict, and then some: the repo is greenfield, there is no legacy to grandfather in. */
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,

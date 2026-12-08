@@ -1,9 +1,3 @@
-/**
- * The recorder's states, driven by a fake microphone. DOM tier: HappyDOM has no
- * MediaRecorder, so `start` is replaced; recording with a real (fake-device) microphone
- * is in tests/e2e.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/recorder.ts';
@@ -23,7 +17,6 @@ const click = async (el: SeRecorder, testid: string): Promise<void> => {
 };
 
 function recorder(props: Partial<SeRecorder> = {}) {
-  /* A new recording per start, as the real microphone gives: a retake must not get the old, finished one. */
   const takes: ReturnType<typeof fakeRecording>[] = [];
   const uploads: number[] = [];
   const el = mount<SeRecorder>('se-recorder', {

@@ -1,7 +1,3 @@
-/**
- * The header and the player. DOM tier: rendering from properties.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/header.ts';

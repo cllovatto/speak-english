@@ -1,8 +1,3 @@
-/**
- * Sessions, PINs and the sign-in limit. Unit tier: pure functions and an injected clock;
- * the routes that use them are in tests/integration/api.test.ts.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import {

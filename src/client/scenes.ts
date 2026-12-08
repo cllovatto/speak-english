@@ -1,23 +1,5 @@
-/**
- * One small animated scene per mission, drawn in a 240 × 120 box.
- *
- * Flat vector art kept to a vocabulary of classes: `f-*` fills, `s-*` strokes, `a-*`
- * loops, `o-*` pivots and `d*` phase offsets. Colours are only ever custom properties,
- * derived from the page palette, so a scene follows the theme and dark mode with the
- * rest of the page. Animations move only transform and opacity, which the compositor
- * runs without layout, because a phone draws these while the student is typing.
- *
- * An animated element never carries a `transform` attribute: the CSS transform an
- * animation sets replaces it outright, so the element would jump to the origin. Placing
- * is done by a static wrapping <g> instead.
- *
- * Whether a scene plays, and whether it moves at all under reduced motion, is the
- * se-scene element's business; nothing here starts on its own.
- */
-
 import { css, svg, type SVGTemplateResult } from 'lit';
 
-/** Place static or animated content without putting a transform on the animated element. */
 const at = (x: number, y: number, content: SVGTemplateResult): SVGTemplateResult =>
   svg`<g transform="translate(${x} ${y})">${content}</g>`;
 
@@ -35,7 +17,6 @@ const sparkle = (x: number, y: number, cls: string): SVGTemplateResult =>
 const ground = svg`<rect class="f-ground" x="0" y="96" width="240" height="24" />`;
 const grass = svg`<rect class="f-grass" x="0" y="96" width="240" height="24" />`;
 
-/* A dachshund facing right, about 106 × 38 from its origin, shared by the dog missions. */
 const dachshund = svg`
   <path class="s-dog a-wag o-r" d="M14 16q-10-4-16-12" />
   <rect class="f-dog2" x="18" y="26" width="7" height="12" rx="3" />
@@ -51,7 +32,6 @@ const dachshund = svg`
 `;
 
 export const SCENES: readonly SVGTemplateResult[] = [
-  /* 01 · My favorite video game: a controller bobs, its buttons blink in turn, hearts float. */
   svg`
     ${ground}
     ${heart(30, 22, 'f-red a-float')}
@@ -68,7 +48,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 02 · My perfect Minecraft house: a blocky house on a hill, smoke puffing from the chimney. */
   svg`
     <circle class="f-sun a-pulse" cx="206" cy="24" r="12" />
     <rect class="f-trunk" x="0" y="94" width="240" height="26" />
@@ -86,7 +65,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <rect class="f-leaf" x="166" y="56" width="10" height="10" />
   `,
 
-  /* 03 · The coolest dinosaur: a big theropod stomps in place beside a swaying palm. */
   svg`
     ${ground}
     <g class="a-sway o-b">
@@ -107,7 +85,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 04 · My dream gaming setup: a glowing monitor, pulsing speakers, an LED strip in three colours. */
   svg`
     ${ground}
     <rect class="f-trunk" x="40" y="74" width="160" height="6" rx="2" />
@@ -127,7 +104,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <circle class="f-sun a-pulse d2" cx="178" cy="64" r="5" />
   `,
 
-  /* 05 · A day in the life of my dog: a trotting dachshund, its food bowl, a bed breathing out Zs. */
   svg`
     ${ground}
     <circle class="f-sun a-rise" cx="30" cy="28" r="12" />
@@ -139,7 +115,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${at(26, 58, svg`<g class="a-bob-fast">${dachshund}</g>`)}
   `,
 
-  /* 06 · Why dachshunds are awesome: a crowned dachshund wags, hearts rise, a bone bobs. */
   svg`
     ${grass}
     ${at(64, 58, dachshund)}
@@ -155,7 +130,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 07 · An animal with a superpower: a caped turtle with a star on its shell flies past a lightning bolt. */
   svg`
     <g class="a-drift">
       <ellipse class="f-cloud" cx="40" cy="30" rx="18" ry="7" />
@@ -177,7 +151,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 08 · My favorite game character: a blocky hero with a sword jumps between spinning coins. */
   svg`
     <rect class="f-trunk" x="0" y="100" width="240" height="20" />
     <rect class="f-grass" x="0" y="94" width="240" height="7" />
@@ -199,7 +172,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 09 · My weekend routine: an alarm clock rattles on the nightstand while the sun comes up. */
   svg`
     ${ground}
     <rect class="f-cloud" x="150" y="12" width="70" height="52" rx="4" />
@@ -220,7 +192,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 10 · Three things I can't live without: a phone, headphones and a ball bob on a shelf, one after another. */
   svg`
     <rect class="f-trunk" x="20" y="84" width="200" height="6" rx="2" />
     <rect class="f-trunk" x="40" y="90" width="5" height="10" />
@@ -243,7 +214,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${sparkle(160, 36, 'f-sun a-twinkle d3')}
   `,
 
-  /* 11 · A robot in my house: a friendly robot waves, its antenna and panel lights blink. */
   svg`
     ${ground}
     <rect class="f-red" x="196" y="76" width="18" height="20" rx="3" />
@@ -267,7 +237,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 12 · My favorite YouTuber: a camera on a tripod records, a video plays on screen, likes float up. */
   svg`
     ${ground}
     <path class="s-ink" d="M60 60l-16 36M60 60l16 36M60 60v36" />
@@ -285,7 +254,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${heart(112, 40, 'f-red a-steam d4')}
   `,
 
-  /* 13 · A strange animal: a pufferfish puffs up among swaying seaweed and rising bubbles. */
   svg`
     <rect class="f-water" x="0" y="0" width="240" height="120" />
     <rect class="f-sand" x="0" y="106" width="240" height="14" />
@@ -305,7 +273,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <circle class="s-cloud a-steam d4" cx="152" cy="24" r="2.5" />
   `,
 
-  /* 14 · My perfect Saturday: someone naps in a hammock swinging between two trees. */
   svg`
     <circle class="f-sun a-pulse" cx="120" cy="22" r="12" />
     <g class="a-drift">
@@ -325,7 +292,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 15 · A world with dinosaurs: a long-neck dinosaur peeks over the city, nodding. */
   svg`
     <rect class="f-muted" x="20" y="50" width="30" height="50" />
     <rect class="f-primary" x="54" y="36" width="26" height="64" />
@@ -343,7 +309,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-road" d="M0 110h240" />
   `,
 
-  /* 16 · My favorite place in Minecraft: a blocky cave where gems glint and a torch flickers. */
   svg`
     <rect class="f-rock" x="0" y="0" width="240" height="120" />
     <path class="f-rock2" d="M0 0h240v20h-40v10h-60v-10h-60v14h-80z" />
@@ -359,7 +324,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="f-red a-flicker o-b d2" d="M122.5 55q4 4 0 8q-4-4 0-8z" />
   `,
 
-  /* 17 · An interesting fact about space: a ringed planet, an orbiting moon, twinkling stars. */
   svg`
     <rect class="f-space" x="0" y="0" width="240" height="120" />
     <circle class="f-star a-twinkle" cx="20" cy="20" r="1.6" />
@@ -377,7 +341,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 18 · My own video game: an arcade cabinet where a pixel ship fires at blinking invaders. */
   svg`
     ${ground}
     <path class="f-primary" d="M80 10h80v20l-6 6v60h6v4h-80v-4h6v-60l-6-6z" />
@@ -396,7 +359,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <circle class="f-blue" cx="138" cy="84" r="2.5" />
   `,
 
-  /* 19 · Things I'm good at: a trophy glows, a medal swings on its ribbon, sparkles flash. */
   svg`
     ${ground}
     <g class="a-pulse o-b">
@@ -416,7 +378,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${sparkle(160, 84, 'f-sun a-twinkle d4')}
   `,
 
-  /* 20 · My dream pet: a baby dragon peeks out of its hatching egg, flapping a tiny wing. */
   svg`
     ${grass}
     <ellipse class="f-trunk" cx="120" cy="94" rx="40" ry="8" />
@@ -435,7 +396,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${sparkle(168, 34, 'f-sun a-twinkle d3')}
   `,
 
-  /* 21 · The most dangerous animal: a shark fin patrols the water while a little boat bobs. */
   svg`
     <circle class="f-sun a-pulse" cx="40" cy="24" r="11" />
     <rect class="f-water" x="0" y="60" width="240" height="60" />
@@ -454,7 +414,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-cloud a-drift d3" d="M-20 106q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" />
   `,
 
-  /* 22 · My favorite piece of technology: a tablet pops notifications, the wifi signal pulses. */
   svg`
     ${ground}
     <g class="a-bob">
@@ -473,7 +432,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-primary a-blink d2" d="M178 36a29 29 0 0 1 40 0" />
   `,
 
-  /* 23 · A secret room in my house: one book tips on the shelf, a hidden door glows, a key floats. */
   svg`
     <rect class="f-soft" x="0" y="0" width="240" height="120" />
     <rect class="f-trunk" x="0" y="100" width="240" height="20" />
@@ -493,7 +451,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${at(210, 36, svg`<g class="a-float"><circle class="s-sun" cx="0" cy="0" r="5" /><path class="s-sun" d="M5 0h14M15 0v5M19 0v4" /></g>`)}
   `,
 
-  /* 24 · Life without the internet: the wifi fades out and a kid flies a kite instead. */
   svg`
     <circle class="f-sun a-pulse" cx="216" cy="24" r="11" />
     ${grass}
@@ -513,7 +470,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-ink" d="M101 93v4M107 93v4M110 81l-2-6" />
   `,
 
-  /* 25 · A funny thing my pet does: a dachshund chases its own tail, round and round. */
   svg`
     ${ground}
     ${at(78, 38, svg`<g class="a-chase">${dachshund}</g>`)}
@@ -524,7 +480,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <ellipse class="f-cloud a-steam d3" cx="176" cy="92" rx="8" ry="4" />
   `,
 
-  /* 26 · My last gaming adventure: a treasure map, and a chest that creaks open spilling coins. */
   svg`
     ${grass}
     <path class="f-sand" d="M20 40l30-8 30 8 30-8v50l-30 8-30-8-30 8z" />
@@ -538,7 +493,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="f-trunk2 a-lid o-bl" d="M140 70v-10q0-12 30-12q30 0 30 12v10z" />
   `,
 
-  /* 27 · An invention for dogs: a ball launcher lobs a ball over to a dachshund waiting with its tail going. */
   svg`
     ${grass}
     <rect class="f-metal" x="20" y="64" width="34" height="32" rx="4" />
@@ -549,7 +503,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${at(226, 58, svg`<g transform="scale(-1 1)">${dachshund}</g>`)}
   `,
 
-  /* 28 · My favorite prehistoric animal: a crested pterosaur flaps over the mountains. */
   svg`
     <circle class="f-sun a-pulse" cx="204" cy="22" r="10" />
     <path class="f-rock" d="M0 100l40-40 30 26 40-50 50 64z" />
@@ -565,7 +518,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 29 · Three interesting facts about an animal: an owl blinks on a branch as three facts pop up. */
   svg`
     <path class="f-trunk" d="M20 86h200v6h-200z" />
     <ellipse class="f-leaf" cx="36" cy="84" rx="12" ry="5" />
@@ -589,7 +541,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <circle class="f-pink a-pop d4" cx="200" cy="58" r="8" />
   `,
 
-  /* 30 · A school of the future: classroom screens light up, a robot rolls by, a drone hovers. */
   svg`
     ${ground}
     <path class="f-glow" d="M96 34q24-26 48 0z" />
@@ -613,7 +564,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 31 · My survival kit: a desert island with a swaying palm, a backpack and lapping waves. */
   svg`
     <circle class="f-sun a-pulse" cx="200" cy="24" r="12" />
     <rect class="f-water" x="0" y="70" width="240" height="50" />
@@ -630,7 +580,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-thin" d="M144 58v-4h12v4" />
   `,
 
-  /* 32 · An amazing place on Earth: a waterfall pours between cliffs under a rainbow, birds glide. */
   svg`
     <path class="s-pink" d="M60 70a60 46 0 0 1 120 0" />
     <path class="s-sun" d="M66 70a54 40 0 0 1 108 0" />
@@ -647,7 +596,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-thin a-drift d3" d="M190 18l5 4 5-4" />
   `,
 
-  /* 33 · My own superhero: a caped hero flies through the sky, cape rippling. */
   svg`
     <g class="a-drift">
       <ellipse class="f-cloud" cx="44" cy="90" rx="22" ry="7" />
@@ -667,7 +615,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 34 · My ideal vacation: a plane crosses the sky over a beach umbrella and a suitcase. */
   svg`
     <circle class="f-sun a-pulse" cx="210" cy="20" r="11" />
     <g class="a-cross">
@@ -686,7 +633,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <circle class="f-glow" cx="171" cy="88" r="3" />
   `,
 
-  /* 35 · A game I recommend: a game cartridge bobs while five rating stars pop in turn. */
   svg`
     ${ground}
     <g class="a-bob">
@@ -703,7 +649,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${star(176, 22, 'f-sun a-pop d4')}
   `,
 
-  /* 36 · A conversation with an alien: an alien waves hello under a hovering saucer. */
   svg`
     <rect class="f-purple" x="0" y="96" width="240" height="24" />
     <path class="f-beam a-blink" d="M174 38h20l18 58h-56z" />
@@ -732,7 +677,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 37 · My life in 2040: rounded towers blink, a flying car glides across the skyline. */
   svg`
     <rect class="f-primary" x="20" y="30" width="26" height="70" rx="12" />
     <path class="f-primary2" d="M60 100v-80l14-10 14 10v80z" />
@@ -752,7 +696,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
   `,
 
-  /* 38 · Something cool I learned recently: an open book under a glowing light bulb. */
   svg`
     ${ground}
     <path class="f-cloud" d="M120 96q-20-10-50-6v-40q30-4 50 6z" />
@@ -769,7 +712,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-sun a-twinkle d3" d="M134 10l4-4" />
   `,
 
-  /* 39 · Humans vs. animals: a kid and a frog jump side by side toward a waving finish flag. */
   svg`
     ${grass}
     <path class="s-road" d="M0 104h240" />
@@ -791,7 +733,6 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${sparkle(116, 40, 'f-sun a-twinkle')}
   `,
 
-  /* 40 · My top three video games: three game boxes on a podium while confetti falls. */
   svg`
     ${ground}
     <rect class="f-metal" x="50" y="70" width="46" height="30" />
@@ -878,7 +819,6 @@ export const sceneStyles = css`
     }
   }
 
-  /* Every part pivots on its own box, so an origin reads as that part's edge, not the canvas's. */
   svg * {
     transform-box: fill-box;
     transform-origin: center;
@@ -980,7 +920,6 @@ export const sceneStyles = css`
   .f-none {
     fill: none;
   }
-  /* fill-opacity, not opacity, so a blink on the beam still has its own channel to animate. */
   .f-beam {
     fill: var(--scene-glow);
     fill-opacity: 0.35;
@@ -1064,7 +1003,6 @@ export const sceneStyles = css`
     stroke-linecap: butt;
     stroke-dasharray: 10 8;
   }
-  /* The dash period (10 + 14) is the distance a-pour travels, so the loop has no seam. */
   .s-pour {
     stroke: var(--scene-cloud);
     stroke-width: 3;
@@ -1191,8 +1129,6 @@ export const sceneStyles = css`
     animation: scene-shoot 1.2s linear infinite;
   }
 
-  /* Phase offsets, after the loops so they win over the shorthand's reset of the delay.
-     Negative, so a staggered part is already mid-loop rather than waiting to start. */
   .d1 {
     animation-delay: -0.4s;
   }

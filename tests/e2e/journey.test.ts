@@ -1,16 +1,3 @@
-/**
- * The brief, end to end, in a real browser against a real server and SQLite file:
- * sign in, write, record with the (fake) microphone, send, unlock the next mission,
- * the teacher reviews with text and audio, the student reads it.
- *
- * E2E tier: the recorder needs a real MediaRecorder and microphone, and the story needs
- * the page, the server and the database together.
- *
- * One browser for both people, who take turns by signing out: views on one Chrome share
- * its cookie jar, so a second window would open already signed in as the first person.
- * Two people signed in at once is covered over HTTP in tests/integration/api.test.ts.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import { t } from '../../src/shared/strings.ts';
@@ -37,7 +24,6 @@ describe('signing in', () => {
   test('the page asks for a PIN, and a wrong one is refused', async () => {
     view = await g.view();
     expect(await evaluate<boolean>(view, `!!${APP}.querySelector('se-login')`)).toBe(true);
-    /* A first visit is not a session that ended: the 401 that says "not signed in" must not read as one. */
     expect(await textOf(view, `${LOGIN}.querySelector('${tid('login-notice')}')`)).toBe(t.login.intro);
     await typeInto(view, `${LOGIN}.querySelector('${tid('pin')}')`, '9999');
     await settle(view);
@@ -90,8 +76,6 @@ describe('the student’s first mission', () => {
   });
 
   test('the sent audio plays back', async () => {
-    /* A tap, not a click: click() settles, and the progress bar animates for as long as the
-       clip plays, so settling would outlast the playback it is meant to observe. */
     const player = `${inRecorder(0, 'sent-audio')}.shadowRoot.querySelector('${tid('play')}')`;
     await tap(view, player);
     await waitUntil(view, `${player}.getAttribute('aria-label') === ${JSON.stringify(t.player.pause)}`, {
@@ -169,7 +153,6 @@ describe('the student again', () => {
   });
 });
 
-/** The session cookie is HttpOnly, so it is read over CDP rather than from the page. */
 async function sessionCookie(view: View): Promise<string> {
   const { cookies } = (await view.cdp('Network.getCookies', {})) as { cookies: { name: string; value: string }[] };
   return cookies.find((c) => c.name === 'se_session')?.value ?? '';

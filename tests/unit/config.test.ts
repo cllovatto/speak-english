@@ -1,14 +1,10 @@
-/**
- * Configuration rules. Unit tier: `parseConfig` is pure over a file object and an env.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import { DEV_DEFAULTS, parseConfig } from '../../src/server/config.ts';
 
 const FILE = {
   server: { port: 3000 },
-  database: { path: 'data/test.sqlite' },
+  database: { dir: 'data', file: 'test.sqlite' },
   auth: { session_days: 30, max_attempts_per_minute: 5 },
 };
 const PROD = { NODE_ENV: 'production', STUDENT_PIN: '4321', TEACHER_PIN: '8765', SESSION_SECRET: 's'.repeat(40) };
@@ -41,11 +37,19 @@ describe('the configuration', () => {
     expect(() => parseConfig(FILE, { SESSION_SECRET: 'short' })).toThrow('SESSION_SECRET');
   });
 
-  test('the environment overrides the port and the database path', () => {
-    const c = parseConfig(FILE, { PORT: '8080', SE_DB_PATH: '/data/x.sqlite' });
-    expect(c.port).toBe(8080);
-    expect(c.dbPath).toBe('/data/x.sqlite');
-    expect(parseConfig(FILE, { SE_DB_PATH: ':memory:' }).dbPath).toBe(':memory:');
+  test('the environment overrides the port', () => {
+    expect(parseConfig(FILE, { PORT: '8080' }).port).toBe(8080);
+  });
+
+  test('CONTAINER_DB_PATH overrides the folder but keeps the file name', () => {
+    expect(parseConfig(FILE, { CONTAINER_DB_PATH: '/data' }).dbPath).toBe('/data/test.sqlite');
+  });
+
+  test('the database file is a plain name', () => {
+    for (const file of ['', 'sub/test.sqlite', '../test.sqlite']) {
+      expect(() => parseConfig({ ...FILE, database: { dir: 'data', file } }, {})).toThrow('database.file');
+    }
+    expect(() => parseConfig({ ...FILE, database: { dir: '', file: 'x.sqlite' } }, {})).toThrow('database.dir');
   });
 
   test('a malformed file is named in the error', () => {

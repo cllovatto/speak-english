@@ -1,8 +1,3 @@
-/**
- * The unlock rule and what follows from it. Unit tier: pure functions over plain data;
- * the server enforcing the same rule is covered in tests/integration/api.test.ts.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import { MISSION_COUNT } from '../../src/shared/missions.ts';
@@ -29,7 +24,6 @@ const feedback = (over: Partial<FeedbackInfo> = {}): FeedbackInfo => ({
   ...over,
 });
 
-/** A full progress where the first `sent` missions have audio, with optional overrides by index. */
 function progress(sent: number, over: Record<number, Partial<MissionState>> = {}): MissionState[] {
   return Array.from({ length: MISSION_COUNT }, (_, mission) => ({
     mission,

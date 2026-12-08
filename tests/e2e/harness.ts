@@ -1,9 +1,3 @@
-/**
- * One app per test file: its own server on a free port, its own SQLite file, its own
- * bundle, its own browser views. A file's tests share them and run in order, the way a
- * student's days do; files do not share anything, so `bun test` may run them side by side.
- */
-
 import { afterAll, beforeAll } from 'bun:test';
 import { rmSync } from 'node:fs';
 
@@ -27,7 +21,6 @@ export const LOGIN = `${APP}.querySelector('se-login').shadowRoot`;
 export interface Group {
   readonly app: () => TestApp;
   readonly url: () => string;
-  /** A new browser view on this group's server; closed with the group. */
   readonly view: (options?: OpenOptions) => Promise<View>;
 }
 
@@ -63,7 +56,6 @@ export function group(): Group {
   };
 }
 
-/** Sign in through the PIN screen, as a person would. */
 export async function signIn(view: View, role: keyof typeof PINS): Promise<void> {
   await waitUntil(view, `!!${APP}.querySelector('se-login')`);
   await typeInto(view, `${LOGIN}.querySelector('${tid('pin')}')`, PINS[role]);
@@ -73,7 +65,6 @@ export async function signIn(view: View, role: keyof typeof PINS): Promise<void>
   await settle(view);
 }
 
-/** Open a mission by tapping its header, unless it is open already. */
 export async function openMission(view: View, i: number): Promise<void> {
   if (await view.evaluate(`${MISSION_HOST(i)}.open`)) return;
   await click(view, inMission(i, 'mission-toggle'));
@@ -81,7 +72,6 @@ export async function openMission(view: View, i: number): Promise<void> {
   await settle(view);
 }
 
-/** Record about `ms` of the fake microphone, stop, and send it. */
 export async function recordAndSend(view: View, i: number, ms = 1200): Promise<void> {
   await click(view, inRecorder(i, 'record'));
   await waitUntil(view, `!!${inRecorder(i, 'stop')}`);

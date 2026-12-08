@@ -88,19 +88,50 @@ in a real browser.
 | `STUDENT_PIN`, `TEACHER_PIN` | 4 to 12 digits each, different from each other. Required in production.                  |
 | `SESSION_SECRET`             | 32+ characters that sign the cookie (`openssl rand -base64 48`). Required in production. |
 | `PORT`                       | Overrides `server.port`.                                                                 |
-| `SE_DB_PATH`                 | Overrides `database.path`.                                                               |
+| `CONTAINER_DB_PATH`          | Overrides `database.dir`, the folder; the file name always comes from `database.file`.   |
 
 ## Deploying
 
+`docker-compose.yml` is for production only. The two ways of running the app each have one
+mode:
+
+| Command          | `NODE_ENV`   | PINs and secret          | Database                                       |
+| ---------------- | ------------ | ------------------------ | ---------------------------------------------- |
+| `bun run dev`    | unset        | dev defaults (1111/2222) | `./data/speak-english.sqlite`                  |
+| `docker compose` | `production` | required, from `.env`    | `/mnt/data/speak-english/speak-english.sqlite` |
+
+On the production host:
+
 ```sh
 cp .env.example .env    # then set the PINs and the secret
-docker compose up --build
+sudo mkdir -p /mnt/data/speak-english
+sudo chown 1000:1000 /mnt/data/speak-english
+docker compose up -d --build
 ```
 
-The image runs as an unprivileged user and keeps the database on the `/data` volume. It does
-not terminate TLS: put it behind the host's HTTPS or a reverse proxy, because a phone won't
-use the microphone otherwise. To back up, copy `speak-english.sqlite` from the volume while
-the app is stopped, or run `sqlite3 … ".backup"` while it is running.
+The container runs as uid 1000, so the folder must be writable by it before the first start.
+
+Two variables name the database folder, one on each side of the mount, and `config.toml`'s
+`database.file` names the file inside it:
+
+- `CONTAINER_DB_PATH` is read by the app. The image sets it to `/data`.
+- `HOST_DB_PATH` is read by compose: the host folder mounted at `/data`. It defaults to
+  `/mnt/data/speak-english`, so production leaves it unset.
+
+To try the production image on a laptop, point `HOST_DB_PATH` at a scratch folder and use test
+PINs:
+
+```sh
+HOST_DB_PATH=./data/compose docker compose up --build
+```
+
+Never point it at `./data` itself, where `bun run dev` keeps its database: SQLite's WAL can't
+coordinate between the dev server and a container, so the two must never open the same file.
+
+The image does not terminate TLS: put it behind the host's HTTPS or a reverse proxy, because a
+phone won't use the microphone otherwise. To back up, copy `speak-english.sqlite` from the
+data folder while the app is stopped, or run `sqlite3 speak-english.sqlite ".backup backup.sqlite"`
+while it is running.
 
 ## Tests
 

@@ -1,6 +1,5 @@
 node_modules/
 dist/
-# The SQLite database and its WAL files: the answers and audio live here.
 data/
 *.sqlite
 *.sqlite-shm

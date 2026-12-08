@@ -1,9 +1,3 @@
-/**
- * The page's side of the API. Components take one of these as a property rather than
- * calling `fetch` themselves, so the DOM tier hands them a fake and the app hands them
- * the real one.
- */
-
 import type { Progress, Role, SessionInfo } from '../shared/wire.ts';
 
 export class ApiError extends Error {
@@ -27,7 +21,6 @@ export interface Api {
   sendFeedbackAudio(mission: number, audio: Blob, durationMs: number): Promise<Progress>;
   removeFeedbackAudio(mission: number): Promise<Progress>;
   markSeen(mission: number): Promise<Progress>;
-  /** The bytes of a stored recording, fetched with the session cookie. */
   audio(path: string): Promise<Blob>;
 }
 
@@ -40,7 +33,6 @@ type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface ApiOptions {
   readonly fetch?: Fetch;
-  /** Called on any 401 after sign-in, which is the session having ended. */
   readonly onUnauthorized?: () => void;
 }
 
@@ -53,9 +45,7 @@ export function createApi(options: ApiOptions = {}): Api {
     let message = res.statusText;
     try {
       message = ((await res.json()) as { error?: string }).error ?? message;
-    } catch {
-      /* not JSON: keep the status text */
-    }
+    } catch {}
     if (res.status === 401 && path !== '/api/session') options.onUnauthorized?.();
     throw new ApiError(res.status, message);
   }

@@ -1,28 +1,12 @@
-# Every value the server reads, in one place. Read through src/server/config.ts.
-#
-# A value that is a secret, or that the platform sets, is not written here: it comes from
-# the environment, and is listed below, empty, with where it gets its value.
 
 [server]
-# PORT in the environment overrides this.
 port = 3000
 
 [database]
-# SE_DB_PATH in the environment overrides this. The Docker image sets it to
-# /data/speak-english.sqlite, on the volume, so the answers outlive the container.
-path = "data/speak-english.sqlite"
+dir = "data"
+file = "speak-english.sqlite"
 
 [auth]
-# How long a sign-in lasts on a device. A month: the student uses one phone, and typing a
-# PIN every day would be the thing that stops the daily habit.
 session_days = 30
-# Wrong PINs allowed per address per minute before the sign-in refuses for a minute.
 max_attempts_per_minute = 5
 
-# From the environment, never from this file:
-#   STUDENT_PIN     the student's PIN, 4 to 12 digits.
-#   TEACHER_PIN     the teacher's PIN, 4 to 12 digits, different from the student's.
-#   SESSION_SECRET  32+ random characters that sign the session cookie;
-#                   `openssl rand -base64 48` makes one.
-# Outside production, missing values fall back to 1111, 2222 and a fixed development
-# secret. In production (NODE_ENV=production) the server refuses to start without them.

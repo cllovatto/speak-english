@@ -1,7 +1,3 @@
-/**
- * The feedback space, for each viewer. DOM tier: one component from its properties.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/feedback.ts';

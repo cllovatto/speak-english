@@ -1,8 +1,3 @@
-/**
- * A mission card from its properties. DOM tier: rendering and events of one component;
- * the card inside the real app, with real transitions, is in tests/e2e.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/mission.ts';

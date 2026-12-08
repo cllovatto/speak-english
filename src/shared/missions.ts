@@ -1,20 +1,9 @@
-/**
- * The 40 missions: content, not data. They ship in the bundle and the database stores
- * only what the student and the teacher did with each one, keyed by its index, so a
- * mission's text can be corrected without a migration.
- *
- * Their order is the unlock order (see progress.ts), so a mission must never be inserted
- * or removed in the middle once anything has been recorded against the ones after it.
- */
-
 export interface Mission {
   readonly title: string;
   readonly questions: readonly string[];
-  /** A model paragraph, given for the first few missions only. */
   readonly model?: string;
 }
 
-/** Missions per week: one a day, Monday to Friday. */
 export const PER_WEEK = 5;
 
 export const MISSIONS: readonly Mission[] = [
@@ -374,12 +363,9 @@ export const MISSIONS: readonly Mission[] = [
 export const MISSION_COUNT = MISSIONS.length;
 export const WEEK_COUNT = Math.ceil(MISSION_COUNT / PER_WEEK);
 
-/** The week (0-based) a mission (0-based) belongs to. */
 export const weekOf = (mission: number): number => Math.floor(mission / PER_WEEK);
 
-/** A mission number as it reads on screen: 1-based, two digits. */
 export const missionLabel = (mission: number): string => String(mission + 1).padStart(2, '0');
 
-/** True for an integer that indexes a mission; the server checks every route parameter with it. */
 export const isMissionIndex = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < MISSION_COUNT;

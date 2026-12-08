@@ -1,11 +1,3 @@
-/**
- * Every query the app makes. The rules that decide whether a write is allowed live in
- * src/shared/progress.ts and are applied in api.ts; this layer only reads and writes.
- *
- * Upserts are `ON CONFLICT … DO UPDATE`, never `INSERT OR REPLACE`: the latter deletes
- * the old row first, and deleting a submission cascades to its feedback.
- */
-
 import type { Database } from 'bun:sqlite';
 
 import { MISSION_COUNT } from '../shared/missions.ts';
@@ -41,7 +33,6 @@ const now = (): string => new Date().toISOString();
 export function createStore(db: Database) {
   const q = {
     drafts: db.query<DraftRow, []>('SELECT mission, text FROM drafts'),
-    /* Every column but the blob: the list is read on every page load, the audio only when played. */
     submissions: db.query<SubmissionRow, []>('SELECT mission, mime, duration_ms, sent_at FROM submissions'),
     feedback: db.query<FeedbackRow, []>(
       'SELECT mission, text, audio_mime, audio_duration_ms, updated_at, seen_at FROM feedback',
@@ -80,7 +71,6 @@ export function createStore(db: Database) {
   };
 
   return {
-    /** The whole progress, one entry per mission in order, whatever the tables hold. */
     progress(): MissionState[] {
       const drafts = new Map(q.drafts.all().map((r) => [r.mission, r.text]));
       const submissions = new Map<number, SubmissionInfo>(

@@ -1,11 +1,3 @@
-/**
- * A play/pause button and a progress track for one recording.
- *
- * Not the browser's <audio controls>: those are a different widget on every phone, too
- * small to tap on some, and cannot send the session cookie on a range request in Safari.
- * The audio is fetched once, on the first tap, and played from a blob URL.
- */
-
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
@@ -80,13 +72,10 @@ export class SePlayer extends LitElement {
     `,
   ];
 
-  /** Where to fetch the recording from, on first play. */
   @property() src = '';
-  /** A recording already in memory, such as a take not yet sent. Wins over `src`. */
   @property({ attribute: false }) blob: Blob | null = null;
   @property({ type: Number, attribute: 'duration-ms' }) durationMs = 0;
   @property() label = '';
-  /** How to fetch `src`; the app passes the API's, which carries the session. */
   @property({ attribute: false }) fetchAudio: ((path: string) => Promise<Blob>) | null = null;
 
   @state() private playing = false;
@@ -103,7 +92,6 @@ export class SePlayer extends LitElement {
   }
 
   protected override willUpdate(changed: Map<string, unknown>): void {
-    /* A new recording replaces the old one; the old blob URL would leak otherwise. */
     if (changed.has('src') || changed.has('blob')) this.reset();
   }
 

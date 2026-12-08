@@ -1,7 +1,3 @@
-/**
- * The PIN screen. DOM tier: one component, with a fake API.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/login.ts';

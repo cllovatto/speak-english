@@ -1,15 +1,10 @@
 [run]
-# Every script says what it is doing; Bun's own echo of the command, and its
-# "exited with code N" after a failure that was already explained, are noise.
 silent = true
 
 [install]
 registry = "https://registry.npmjs.org"
 
 [test]
-# Nothing global on purpose: the DOM tier needs HappyDOM preloaded and the other
-# three tiers must not have it, so the preload is per script in package.json.
-# `bun test` with no arguments would sweep tests/dom without it: use `bun run test`.
 coverageThreshold = 0
 
 [fmt]
@@ -18,7 +13,6 @@ singleQuote = true
 
 [lint]
 ignorePatterns = ["dist/", "data/"]
-# Type-aware, so a promise nobody awaits — an upload whose failure nobody would see — is an error.
 typeAware = true
 
 [lint.rules]

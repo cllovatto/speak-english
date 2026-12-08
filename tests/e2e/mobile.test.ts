@@ -1,10 +1,3 @@
-/**
- * The page on a phone: nothing spills sideways, everything tappable is a thumb wide, the
- * fields do not make iOS zoom, the progress stays in reach while scrolling.
- *
- * E2E tier: layout, geometry and a mobile viewport exist only in a real browser.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import { APP, LOGIN, MISSION_HOST, group, inApp, inMission, inRecorder, openMission, signIn, tid } from './harness.ts';
@@ -87,7 +80,6 @@ describe('on a phone', () => {
     await settle(view);
     const bar = await box(inApp('toolbar'));
     expect(bar.top).toBeGreaterThanOrEqual(0);
-    /* Just under the top edge, with the few pixels of air the sticky offset leaves. */
     expect(bar.top).toBeLessThan(12);
     expect(bar.height).toBeLessThan(80);
   });
@@ -100,7 +92,6 @@ describe('on a phone', () => {
     expect(card.width).toBeGreaterThan(PHONE.width - 40);
   });
 
-  /* Padding on a folding row's own child keeps it open by that much, which is how this broke once. */
   test('a folded section takes no more room than its header', async () => {
     if (await evaluate<boolean>(view, `${APP}.querySelector('.howto').hasAttribute('data-open')`)) {
       await click(view, inApp('howto-toggle'));

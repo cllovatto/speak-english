@@ -1,7 +1,3 @@
-/**
- * What the server accepts as audio, and the recorder's choices. Unit tier: pure functions.
- */
-
 import { describe, expect, test } from 'bun:test';
 
 import { PREFERRED_TYPES, failureOf, pickMimeType } from '../../src/client/recorder.ts';

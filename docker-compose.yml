@@ -1,5 +1,3 @@
-# The app as it runs in production, for trying the image locally: `docker compose up --build`.
-# Put the PINs and the secret in .env (see .env.example); compose reads it.
 services:
   app:
     build: .
@@ -11,8 +9,5 @@ services:
       TEACHER_PIN: ${TEACHER_PIN:?set TEACHER_PIN in .env}
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
     volumes:
-      - speak-english-data:/data
+      - ${HOST_DB_PATH:-/mnt/data/speak-english}:/data
     restart: unless-stopped
-
-volumes:
-  speak-english-data:

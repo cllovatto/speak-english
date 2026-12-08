@@ -1,7 +1,3 @@
-/**
- * The PIN screen. One field: the PIN says who is signing in, student or teacher.
- */
-
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
@@ -82,7 +78,6 @@ export class SeLogin extends LitElement {
   ];
 
   @property({ attribute: false }) api: Api | null = null;
-  /** A line shown above the form, such as a session that ended. */
   @property() notice = '';
 
   @state() private pin = '';

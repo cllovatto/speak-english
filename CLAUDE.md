@@ -18,8 +18,7 @@ the shell runs out of processes. `scripts/lint.ts` guards against that.
 ## Which tier a test belongs in
 
 Every change comes with tests, at the lowest tier that can prove it: unit, then DOM, then
-integration, then e2e. Say in the test file's header why it lives where it does. A bug fix
-starts with a test that fails without the fix.
+integration, then e2e. A bug fix starts with a test that fails without the fix.
 
 HappyDOM is preloaded only for `tests/dom`. A component test there renders from properties
 with the fakes in `tests/dom/fakes.ts`, and never touches the network or a microphone.
@@ -53,7 +52,9 @@ the in-flight state; read the page right after the action instead, as
 - **Migrations are checksummed.** Add a new file; never edit an applied one.
 - **Upserts are `ON CONFLICT … DO UPDATE`.** `INSERT OR REPLACE` deletes first, and deleting a
   submission cascades to its feedback.
-- **Comments explain why, not what.**
+- **No comments in code.** Not in TypeScript, CSS, HTML, SQL, shell, TOML, YAML or Docker
+  files; only a script's `#!` line stays. Make the code say it through names and small
+  functions, and put anything a reader still needs in `README.md` or here.
 - **tsconfig is strict**, with `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`,
   `verbatimModuleSyntax` and `noUnused*`.
 

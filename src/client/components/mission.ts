@@ -1,11 +1,3 @@
-/**
- * One mission: a header that opens it, and inside, its scene, questions, the student's
- * text, the recorder and the teacher's feedback.
- *
- * A locked mission shows its title and what unlocks it, and does not open. Its unlock is
- * animated when it happens, so the student sees what sending the last one earned them.
- */
-
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
@@ -20,7 +12,6 @@ import './feedback.ts';
 import './recorder.ts';
 import './scene.ts';
 
-/** How long typing has to pause before the text is saved. */
 export const DRAFT_DEBOUNCE_MS = 700;
 
 @customElement('se-mission')
@@ -57,7 +48,6 @@ export class SeMission extends LitElement {
         opacity: 0.6;
       }
 
-      /* The moment a mission opens up: a lift and a glow, once. */
       .card[data-unlocked] {
         animation: unlock 700ms var(--ease-out);
       }
@@ -268,7 +258,6 @@ export class SeMission extends LitElement {
   @property() status: Status = 'locked';
   @property() viewer: Role = 'student';
   @property({ type: Boolean, reflect: true }) open = false;
-  /** The mission the student should do next; drawn with a ring while closed. */
   @property({ type: Boolean }) current = false;
   @property({ attribute: false }) api: Api | null = null;
 
@@ -278,7 +267,6 @@ export class SeMission extends LitElement {
   @state() private justUnlocked = false;
 
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** What the server last confirmed, so a progress refresh does not overwrite what is being typed. */
   private savedDraft = '';
 
   override disconnectedCallback(): void {
@@ -289,7 +277,6 @@ export class SeMission extends LitElement {
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('state')) {
       const incoming = this.state?.draft ?? '';
-      /* Only take the server's text when nothing local is waiting to be saved. */
       if (this.timer === undefined && this.draft === this.savedDraft) this.draft = incoming;
       this.savedDraft = incoming;
     }
@@ -322,14 +309,12 @@ export class SeMission extends LitElement {
     this.timer = setTimeout(() => void this.flush(), DRAFT_DEBOUNCE_MS);
   }
 
-  /** Grow the text box with its text, so the student reads it whole while recording. */
   private fit(area: HTMLTextAreaElement): void {
     if (!area.clientWidth) return;
     area.style.height = 'auto';
     area.style.height = `${Math.max(160, area.scrollHeight + 2)}px`;
   }
 
-  /** Save the text now, if it changed. */
   async flush(): Promise<void> {
     clearTimeout(this.timer);
     this.timer = undefined;

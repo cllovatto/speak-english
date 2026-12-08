@@ -1,13 +1,4 @@
-/**
- * The server's configuration: config.toml for everything that is not a secret, the
- * environment for what is (the PINs and the cookie secret) and for what the platform
- * sets (PORT, the database path).
- *
- * Parsed by a pure function over plain inputs, so the unit tier can check every rule
- * without touching the process environment.
- */
-
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 import fileConfig from '../../config.toml' with { type: 'toml' };
 
@@ -22,10 +13,9 @@ export interface Config {
   readonly maxAttemptsPerMinute: number;
 }
 
-/** What config.toml holds; checked rather than trusted, since a typo there would otherwise be `undefined` at runtime. */
 interface FileConfig {
   readonly server: { readonly port: number };
-  readonly database: { readonly path: string };
+  readonly database: { readonly dir: string; readonly file: string };
   readonly auth: { readonly session_days: number; readonly max_attempts_per_minute: number };
 }
 
@@ -33,7 +23,6 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 const ROOT = resolve(import.meta.dir, '../..');
 
-/** Development stand-ins, refused in production so a forgotten variable cannot ship a guessable PIN. */
 export const DEV_DEFAULTS = {
   studentPin: '1111',
   teacherPin: '2222',
@@ -66,18 +55,20 @@ export function parseConfig(file: unknown, env: Env): Config {
 
   if (!PIN.test(studentPin)) throw new Error('STUDENT_PIN must be 4 to 12 digits');
   if (!PIN.test(teacherPin)) throw new Error('TEACHER_PIN must be 4 to 12 digits');
-  /* The PIN is the only thing that tells the two apart. */
   if (studentPin === teacherPin) throw new Error('STUDENT_PIN and TEACHER_PIN must differ');
   if (sessionSecret.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters');
 
   const port = env['PORT'] ? Number(env['PORT']) : f.server?.port;
-  const path = env['SE_DB_PATH']?.trim() || f.database?.path;
-  if (typeof path !== 'string' || path === '') throw new Error('config.toml: database.path must be set');
+  const dir = env['CONTAINER_DB_PATH']?.trim() || f.database?.dir;
+  const fileName = f.database?.file;
+  if (typeof dir !== 'string' || dir === '') throw new Error('config.toml: database.dir must be set');
+  if (typeof fileName !== 'string' || fileName === '' || basename(fileName) !== fileName) {
+    throw new Error(`config.toml: database.file must be a file name, got ${JSON.stringify(fileName)}`);
+  }
 
   return {
     port: positiveInteger(port, 'server.port / PORT'),
-    /* Relative to the repo root, not the working directory, so `bun run start` from anywhere finds the same file. */
-    dbPath: path === ':memory:' ? path : resolve(ROOT, path),
+    dbPath: resolve(ROOT, dir, fileName),
     production,
     studentPin,
     teacherPin,

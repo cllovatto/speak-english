@@ -1,8 +1,3 @@
-/**
- * Stand-ins for the DOM tier: an API that records its calls and answers from memory, a
- * microphone that is never asked for, and progress built to order.
- */
-
 import { MISSION_COUNT } from '../../src/shared/missions.ts';
 import type { FeedbackInfo, MissionState, Progress, Role } from '../../src/shared/wire.ts';
 import type { Api } from '../../src/client/api.ts';
@@ -36,9 +31,7 @@ export const progress = (role: Role, sent = 0, over: Record<number, Partial<Miss
 
 export interface FakeApi extends Api {
   readonly calls: { method: string; args: unknown[] }[];
-  /** What the next progress-returning call answers with. */
   next: Progress;
-  /** Makes every call throw this status until cleared. */
   failWith: number | null;
 }
 
@@ -71,7 +64,6 @@ export function fakeApi(initial: Progress = progress('student')): FakeApi {
   }) as FakeApi;
 }
 
-/** A recording that ends when stopped, with a fixed take. */
 export function fakeRecording(durationMs = 4_000): Recording & { stopped: boolean } {
   let finish: (take: { blob: Blob; durationMs: number }) => void = () => {};
   const done = new Promise<{ blob: Blob; durationMs: number }>((resolve) => (finish = resolve));
@@ -88,7 +80,6 @@ export function fakeRecording(durationMs = 4_000): Recording & { stopped: boolea
   return recording;
 }
 
-/** Wait for a Lit element, and any element it rendered, to finish updating. */
 export async function settled(el: Element): Promise<void> {
   for (let i = 0; i < 5; i++) {
     await (el as unknown as { updateComplete?: Promise<unknown> }).updateComplete;

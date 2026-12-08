@@ -1,12 +1,3 @@
-/**
- * The SQLite database and its migrations.
- *
- * Plain SQL files applied in filename order, each in a transaction, tracked in
- * `schema_migrations` with a SHA-256 of the file as applied. Editing an applied migration
- * (a comment included) is refused at boot: the database would no longer match the file
- * that claims to describe it. Add a new migration instead.
- */
-
 import { Database } from 'bun:sqlite';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -16,7 +7,6 @@ export const MIGRATIONS_DIR = resolve(import.meta.dir, '../../migrations');
 export function openDatabase(path: string): Database {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path, { create: true, strict: true });
-  /* WAL lets the page read progress while an upload is being written. */
   db.run('PRAGMA journal_mode = WAL');
   db.run('PRAGMA foreign_keys = ON');
   db.run('PRAGMA busy_timeout = 5000');

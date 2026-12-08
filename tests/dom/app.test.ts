@@ -1,9 +1,3 @@
-/**
- * The whole page from a fake API: which screen shows, the weeks, the filter, the
- * buttons. DOM tier: state to markup, without a server; with the real one and real
- * layout, the same flows are in tests/e2e.
- */
-
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import '../../src/client/components/app.ts';

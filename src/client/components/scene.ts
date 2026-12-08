@@ -1,12 +1,3 @@
-/**
- * A mission's animated illustration.
- *
- * Still until `playing` is set: forty scenes looping at once would keep a phone's GPU
- * busy for a page the student is only scrolling, so the mission card turns its scene on
- * when it opens. Under reduced motion it never moves, and the reader gets the frame the
- * scene is drawn at.
- */
-
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
@@ -34,7 +25,6 @@ export class SeScene extends LitElement {
         height: 100%;
       }
 
-      /* Important, because each loop's animation shorthand would otherwise reset the play state. */
       svg * {
         animation-play-state: paused !important;
       }

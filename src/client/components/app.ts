@@ -1,15 +1,3 @@
-/**
- * The page: sign-in, then the challenge.
- *
- * It holds the one copy of the progress, replaced whole by every answer from the server,
- * and passes each mission its slice. Components report back with a `progress` event
- * carrying the server's new word, so nothing here patches state by hand.
- *
- * Every change of view goes through a transition: the whole-screen swaps (sign-in, the
- * challenge) through the View Transitions API where the browser has it, everything
- * inside through the .enter and .collapse rules in theme.ts.
- */
-
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
@@ -40,7 +28,6 @@ type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
 };
 
-/** Whether a mission is still to do, which is what the filter keeps. */
 export function isPending(status: Status, role: Role): boolean {
   return role === 'teacher' ? status === 'sent' : status === 'open' || status === 'locked';
 }
@@ -69,7 +56,6 @@ export class SeApp extends LitElement {
         box-shadow: var(--c-shadow);
       }
 
-      /* How it works: a disclosure, open on the first visit. */
       .howto > button {
         width: 100%;
         display: flex;
@@ -99,8 +85,6 @@ export class SeApp extends LitElement {
         transform: rotate(180deg);
       }
 
-      /* The padding is one box further in: on the folding row's own child it would keep
-         the row open by that much, since a box cannot be shorter than its padding. */
       .howto .content {
         padding: 0 18px 16px;
       }
@@ -122,11 +106,6 @@ export class SeApp extends LitElement {
         margin: 4px 0;
       }
 
-      /*
-       * The progress and the way to the next mission stay in reach while the missions
-       * scroll under them, in one slim row: on a phone, every pixel this keeps is a pixel
-       * of mission the student does not see.
-       */
       .toolbar {
         position: sticky;
         top: max(6px, env(safe-area-inset-top));
@@ -212,11 +191,6 @@ export class SeApp extends LitElement {
         border-bottom: 2px solid color-mix(in oklab, var(--c-primary-text) 25%, transparent);
       }
 
-      /*
-       * The space around a mission is padding inside its folding slot, not a gap between
-       * slots: a gap would stay behind when the filter folds the slot away. It folds with
-       * the slot, so the list closes up smoothly.
-       */
       .slot > div {
         padding: 5px 2px;
         transition: padding var(--dur-slow) var(--ease-in-out);
@@ -268,8 +242,6 @@ export class SeApp extends LitElement {
     `,
   ];
 
-  /** Swapped for a fake in the DOM tier. */
-  /* A 401 once signed in is the session ending; before that it is just not signed in yet, which load() handles. */
   @property({ attribute: false }) api: Api = createApi({
     onUnauthorized: () => {
       if (this.phase === 'ready') this.signedOut(t.sessionExpired);
@@ -289,7 +261,6 @@ export class SeApp extends LitElement {
     void this.load();
   }
 
-  /** Change the screen, crossfading where the browser can. */
   private async transition(update: () => void): Promise<void> {
     const doc = document as ViewTransitionDocument;
     if (!doc.startViewTransition || prefersReducedMotion() || !this.isConnected) {
@@ -359,12 +330,9 @@ export class SeApp extends LitElement {
     if (!unseenFeedback(this.progress.missions).includes(mission)) return;
     try {
       this.accept(await this.api.markSeen(mission));
-    } catch {
-      /* Harmless: the badge stays until the next open. */
-    }
+    } catch {}
   }
 
-  /** Open the next mission to work on and bring it into view. */
   private async goToNext(): Promise<void> {
     if (!this.progress) return;
     const target =
@@ -443,12 +411,7 @@ export class SeApp extends LitElement {
         </button>
       </section>
       <div class="subbar enter">
-        ${
-          /* Keyed by its text, so a new message is new DOM and fades in rather than snapping. */ keyed(
-            message,
-            html`<p class="message enter" aria-live="polite" data-testid="message">${message}</p>`,
-          )
-        }
+        ${keyed(message, html`<p class="message enter" aria-live="polite" data-testid="message">${message}</p>`)}
         <button
           type="button"
           class="secondary"

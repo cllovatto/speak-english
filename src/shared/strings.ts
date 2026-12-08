@@ -1,11 +1,3 @@
-/**
- * Every word the interface shows, in Brazilian Portuguese. The missions themselves are
- * English content and live in missions.ts.
- *
- * Components never hold literal UI text: tests/unit/strings.test.ts reads their templates
- * and fails on one, so a reword is always made here, in one place.
- */
-
 import { MISSION_COUNT, WEEK_COUNT, missionLabel } from './missions.ts';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
