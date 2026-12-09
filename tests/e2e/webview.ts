@@ -192,3 +192,15 @@ export const textOf = (view: View, locator: string): Promise<string> =>
 
 export const hasHorizontalOverflow = (view: View): Promise<boolean> =>
   evaluate<boolean>(view, 'document.documentElement.scrollWidth > window.innerWidth + 1');
+
+const KEY_CODES = { Escape: 27 } as const;
+
+export async function press(view: View, key: keyof typeof KEY_CODES): Promise<void> {
+  const base = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key] };
+  await view.cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
+  await view.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+}
+
+export async function touch(view: View, type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) {
+  await view.cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+}

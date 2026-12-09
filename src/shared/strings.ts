@@ -1,4 +1,4 @@
-import { MISSION_COUNT, WEEK_COUNT, missionLabel } from './missions.ts';
+import { MISSIONS, MISSION_COUNT, WEEK_COUNT, missionLabel } from './missions.ts';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -47,6 +47,36 @@ export const t = {
         ? 'Tudo revisado. Nenhum áudio esperando feedback.'
         : `${plural(n, 'áudio esperando', 'áudios esperando')} feedback.`,
     newFeedback: (n: number) => `${plural(n, 'feedback novo', 'feedbacks novos')} da teacher!`,
+  },
+  live: {
+    submitted: (mission: number) =>
+      `🎙️ Novo áudio no desafio ${missionLabel(mission)}: ${MISSIONS[mission]?.title ?? ''}`,
+    feedback: (mission: number) =>
+      `💬 A teacher respondeu o desafio ${missionLabel(mission)}: ${MISSIONS[mission]?.title ?? ''}`,
+    go: 'Ver desafio',
+    close: '✕',
+    closeLabel: 'Fechar aviso',
+  },
+  game: {
+    title: 'Zorrossauro Attack',
+    play: '🏆 Play',
+    playLabel: 'Play the bonus game',
+    leave: 'ESC to leave game',
+    leaveTouch: 'Tap ✕ to leave game',
+    close: '✕',
+    closeLabel: 'Leave game',
+    mute: 'Mute sound',
+    soundOn: '🔊',
+    soundOff: '🔇',
+    wave: (n: number) => `Wave ${n}`,
+    hint: 'Move the mouse to fly · click to shoot',
+    hintTouch: 'Drag to fly · your ship fires by itself',
+    warning: 'Warning!!',
+    warningRest: 'Final Boss Zorrossauro on the way!!',
+    gameOver: 'Game over',
+    playAgain: 'Play again',
+    thanks: 'Thanks for playing!',
+    theEnd: 'The End',
   },
   next: 'Próximo desafio',
   nextTeacher: 'Próximo a revisar',

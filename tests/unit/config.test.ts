@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { DEV_DEFAULTS, parseConfig } from '../../src/server/config.ts';
+import { DEV_DEFAULTS, parseConfig, pinNotice } from '../../src/server/config.ts';
 
 const FILE = {
   server: { port: 3000 },
@@ -57,6 +57,20 @@ describe('the configuration', () => {
       'auth.session_days',
     );
     expect(() => parseConfig({ ...FILE, server: {} }, {})).toThrow('port');
+  });
+
+  test('the startup line shows a PIN only when it is the built-in default', () => {
+    expect(pinNotice(parseConfig(FILE, {}))).toBe(
+      `development PINs: student ${DEV_DEFAULTS.studentPin}, teacher ${DEV_DEFAULTS.teacherPin}`,
+    );
+    const fromEnv = pinNotice(parseConfig(FILE, { STUDENT_PIN: '4321', TEACHER_PIN: '8765' }));
+    expect(fromEnv).toBe('PINs: student from STUDENT_PIN, teacher from TEACHER_PIN');
+    expect(fromEnv).not.toContain('4321');
+    expect(fromEnv).not.toContain('8765');
+    expect(pinNotice(parseConfig(FILE, { STUDENT_PIN: '4321' }))).toBe(
+      `PINs: student from STUDENT_PIN, teacher ${DEV_DEFAULTS.teacherPin}`,
+    );
+    expect(pinNotice(parseConfig(FILE, PROD))).toBe('PINs: student from STUDENT_PIN, teacher from TEACHER_PIN');
   });
 
   test('the committed config.toml parses', async () => {

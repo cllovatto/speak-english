@@ -1,4 +1,4 @@
-import { loadConfig } from './config.ts';
+import { loadConfig, pinNotice } from './config.ts';
 import { migrate, openDatabase } from './db.ts';
 import { createServer } from './server.ts';
 
@@ -9,7 +9,7 @@ if (applied.length > 0) console.info(`applied migrations: ${applied.join(', ')}`
 
 const server = createServer({ config, db });
 console.info(`speak-english on ${server.url.href} (database ${config.dbPath})`);
-if (!config.production) console.info('development PINs: student 1111, teacher 2222');
+console.info(pinNotice(config));
 
 const stop = (): void => {
   void server.stop();

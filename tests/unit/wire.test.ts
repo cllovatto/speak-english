@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { PREFERRED_TYPES, failureOf, pickMimeType } from '../../src/client/recorder.ts';
 import { CONTENT_SECURITY_POLICY, securityHeaders } from '../../src/server/headers.ts';
-import { LIMITS, baseType, isAudioType } from '../../src/shared/wire.ts';
+import { LIMITS, baseType, isAudioType, parseLiveEvent } from '../../src/shared/wire.ts';
 
 describe('audio types', () => {
   test('what MediaRecorder makes is accepted, with or without codecs', () => {
@@ -55,5 +55,34 @@ describe('response headers', () => {
     expect(securityHeaders(false)['Permissions-Policy']).toContain('microphone=(self)');
     expect(securityHeaders(false)['Strict-Transport-Security']).toBeUndefined();
     expect(securityHeaders(true)['Strict-Transport-Security']).toBeDefined();
+  });
+});
+
+describe('live events', () => {
+  test('read back what the server sends', () => {
+    const event = { type: 'submitted', mission: 4, by: 'student' } as const;
+    expect(parseLiveEvent(JSON.stringify(event))).toEqual(event);
+    expect(parseLiveEvent(JSON.stringify({ type: 'feedback', mission: 0, by: 'teacher' }))).toEqual({
+      type: 'feedback',
+      mission: 0,
+      by: 'teacher',
+    });
+  });
+
+  test('ignore anything else', () => {
+    for (const data of [
+      'nope',
+      '{',
+      'null',
+      '[]',
+      JSON.stringify({ type: 'deleted', mission: 1, by: 'student' }),
+      JSON.stringify({ type: 'submitted', mission: -1, by: 'student' }),
+      JSON.stringify({ type: 'submitted', mission: 1.5, by: 'student' }),
+      JSON.stringify({ type: 'submitted', mission: 1, by: 'admin' }),
+      JSON.stringify({ type: 'submitted', by: 'student' }),
+    ]) {
+      expect(parseLiveEvent(data)).toBeNull();
+    }
+    expect(parseLiveEvent(new ArrayBuffer(2))).toBeNull();
   });
 });

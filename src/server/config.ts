@@ -79,3 +79,10 @@ export function parseConfig(file: unknown, env: Env): Config {
 }
 
 export const loadConfig = (env: Env = Bun.env): Config => parseConfig(fileConfig, env);
+
+export function pinNotice(config: Pick<Config, 'studentPin' | 'teacherPin'>): string {
+  const student = config.studentPin === DEV_DEFAULTS.studentPin ? config.studentPin : 'from STUDENT_PIN';
+  const teacher = config.teacherPin === DEV_DEFAULTS.teacherPin ? config.teacherPin : 'from TEACHER_PIN';
+  const allDefault = student === DEV_DEFAULTS.studentPin && teacher === DEV_DEFAULTS.teacherPin;
+  return `${allDefault ? 'development PINs' : 'PINs'}: student ${student}, teacher ${teacher}`;
+}

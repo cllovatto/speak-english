@@ -1,14 +1,31 @@
 import type { Database } from 'bun:sqlite';
 import { resolve } from 'node:path';
 
-import { LIMITS } from '../shared/wire.ts';
+import { LIMITS, LIVE_PATH, type LiveEvent, type Role } from '../shared/wire.ts';
 import { createApi, fail } from './api.ts';
-import { createLimiter } from './auth.ts';
+import { COOKIE, createLimiter, readCookie, verifySession } from './auth.ts';
 import type { Config } from './config.ts';
 import { securityHeaders, withHeaders } from './headers.ts';
 import { createStore } from './store.ts';
 
 const ROOT = resolve(import.meta.dir, '../..');
+
+const LIVE_TOPIC = 'progress';
+const LIVE_IDLE_SECONDS = 60;
+
+interface LiveData {
+  readonly role: Role;
+}
+
+const sameHost = (req: Request): boolean => {
+  const origin = req.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === (req.headers.get('host') ?? new URL(req.url).host);
+  } catch {
+    return false;
+  }
+};
 
 export interface ServerOptions {
   readonly config: Config;
@@ -41,13 +58,24 @@ export function createServer(options: ServerOptions) {
 
   const page = file(resolve(publicDir, 'index.html'), 'text/html; charset=utf-8', 'public, no-cache, no-transform');
 
-  let server: ReturnType<typeof Bun.serve> | undefined;
+  let server: Bun.Server<LiveData> | undefined;
   const api = createApi({
     config,
     store: createStore(db),
     limiter: createLimiter(config.maxAttemptsPerMinute),
     ip: (req) => server?.requestIP(req)?.address ?? 'unknown',
+    notify: (event: LiveEvent) => {
+      server?.publish(LIVE_TOPIC, JSON.stringify(event));
+    },
   });
+
+  const live = (req: Request, srv: Bun.Server<LiveData>): Response | undefined => {
+    const role = verifySession(readCookie(req.headers.get('cookie'), COOKIE), config.sessionSecret);
+    if (!role) return withHeaders(fail(401, 'not signed in'), headers);
+    if (!sameHost(req)) return withHeaders(fail(403, 'wrong origin'), headers);
+    if (srv.upgrade(req, { data: { role } })) return undefined;
+    return withHeaders(fail(426, 'expected a websocket'), headers);
+  };
 
   type Route = (req: never) => Response | Promise<Response>;
   const secured = <T extends Route>(handler: T): T =>
@@ -62,7 +90,11 @@ export function createServer(options: ServerOptions) {
       ]),
     ) as R;
 
-  server = Bun.serve({
+  const fallback = secured((req: Request) =>
+    new URL(req.url).pathname.startsWith('/api/') ? fail(404, 'no such route') : page(req),
+  );
+
+  server = Bun.serve<LiveData>({
     port: options.port ?? config.port,
     maxRequestBodySize: LIMITS.maxAudioBytes + 64 * 1024,
     development: !config.production,
@@ -73,9 +105,14 @@ export function createServer(options: ServerOptions) {
       '/app.js.map': file(resolve(dist, 'app.js.map'), 'application/json', 'no-cache'),
       '/favicon.svg': file(resolve(publicDir, 'favicon.svg'), 'image/svg+xml', 'public, max-age=86400'),
     }),
-    fetch: secured((req: Request) =>
-      new URL(req.url).pathname.startsWith('/api/') ? fail(404, 'no such route') : page(req),
-    ),
+    fetch: (req, srv) => (new URL(req.url).pathname === LIVE_PATH ? live(req, srv) : fallback(req)),
+    websocket: {
+      idleTimeout: LIVE_IDLE_SECONDS,
+      open: (ws) => {
+        ws.subscribe(LIVE_TOPIC);
+      },
+      message: () => {},
+    },
     error: (error) => {
       console.error(error);
       return withHeaders(fail(500, 'internal error'), headers);

@@ -20,12 +20,18 @@ the shell runs out of processes. `scripts/lint.ts` guards against that.
 Every change comes with tests, at the lowest tier that can prove it: unit, then DOM, then
 integration, then e2e. A bug fix starts with a test that fails without the fix.
 
-HappyDOM is preloaded only for `tests/dom`. A component test there renders from properties
+HappyDOM is preloaded only for `tests/dom`, at `http://localhost/` so `history` and
+`location` work. It fires `hashchange` after `history.replaceState`, which browsers don't; a
+test that sets an anchor before mounting waits a tick first, or the stray event hides bugs. A component test there renders from properties
 with the fakes in `tests/dom/fakes.ts`, and never touches the network or a microphone.
 
 In e2e, every view shares one Chrome and its cookie jar, and cookies are kept per host, not
 per port. `open()` clears cookies, and two people take turns in one view by signing out. Don't
 open a second view and expect another person in it.
+
+Never send `nativeVirtualKeyCode` with a CDP key event: Chrome also handles the key itself,
+and Esc then marks the headless page hidden, which stops `requestAnimationFrame`. Use `press()`
+in `tests/e2e/webview.ts`.
 
 `settle()` waits until no fetch is in flight and no finite animation is running. Infinite
 loops (the scenes, the header) are ignored. It is the wrong tool when the thing under test is

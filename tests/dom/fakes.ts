@@ -3,6 +3,8 @@ import type { FeedbackInfo, MissionState, Progress, Role } from '../../src/share
 import type { Api } from '../../src/client/api.ts';
 import { ApiError } from '../../src/client/api.ts';
 import type { Recording } from '../../src/client/recorder.ts';
+import type { Cue, Sound } from '../../src/client/game/sound.ts';
+import type { LiveConnector, LiveHandlers } from '../../src/client/live.ts';
 
 export const SUBMISSION = { mime: 'audio/webm', durationMs: 42_000, sentAt: '2026-12-01T10:00:00.000Z' };
 
@@ -104,4 +106,61 @@ export function mount<T extends HTMLElement>(tag: string, props: Partial<T> = {}
   Object.assign(el, props);
   document.body.append(el);
   return el;
+}
+
+export interface FakeSound extends Sound {
+  readonly played: Cue[];
+  stops: number;
+  unlocks: number;
+}
+
+export function fakeSound(muted = false): FakeSound {
+  let isMuted = muted;
+  const s: FakeSound = {
+    played: [],
+    stops: 0,
+    unlocks: 0,
+    get muted() {
+      return isMuted;
+    },
+    state: 'running',
+    play(cue) {
+      if (!isMuted) s.played.push(cue);
+    },
+    setMuted(next) {
+      isMuted = next;
+    },
+    unlock() {
+      s.unlocks++;
+    },
+    stop() {
+      s.stops++;
+    },
+  };
+  return s;
+}
+
+export interface FakeLive {
+  readonly connect: LiveConnector;
+  handlers: LiveHandlers | null;
+  connections: number;
+  closed: number;
+}
+
+export function fakeLive(): FakeLive {
+  const live: FakeLive = {
+    handlers: null,
+    connections: 0,
+    closed: 0,
+    connect: (handlers) => {
+      live.handlers = handlers;
+      live.connections++;
+      return {
+        close: () => {
+          live.closed++;
+        },
+      };
+    },
+  };
+  return live;
 }

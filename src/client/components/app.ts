@@ -14,15 +14,22 @@ import {
   type Status,
 } from '../../shared/progress.ts';
 import { t } from '../../shared/strings.ts';
-import type { Progress, Role } from '../../shared/wire.ts';
+import type { LiveEvent, Progress, Role } from '../../shared/wire.ts';
+import { missionFromHash, missionHash, withoutHash } from '../anchor.ts';
 import { createApi, type Api } from '../api.ts';
+import { connectLive, type LiveConnection, type LiveConnector } from '../live.ts';
+import { sharedSound } from '../game/sound.ts';
 import { base, prefersReducedMotion } from '../theme.ts';
+import './confetti.ts';
+import './game.ts';
 import './header.ts';
 import './login.ts';
 import './mission.ts';
 import type { SeMission } from './mission.ts';
 
 type Phase = 'loading' | 'login' | 'ready' | 'error';
+
+export const ALERT_MS = 12_000;
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
@@ -234,6 +241,52 @@ export class SeApp extends LitElement {
         animation: pulse 1.4s ease-in-out infinite;
       }
 
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 20;
+        width: min(560px, calc(100vw - 28px));
+        padding: 10px 10px 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transform: translate(-50%, 0);
+        transition:
+          opacity var(--dur-base) var(--ease-out),
+          transform var(--dur-base) var(--ease-out);
+      }
+
+      .toast[data-hidden] {
+        opacity: 0;
+        transform: translate(-50%, 12px);
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity var(--dur-base) var(--ease-out),
+          transform var(--dur-base) var(--ease-out),
+          visibility 0s linear var(--dur-base);
+      }
+
+      .toast p {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      .toast button {
+        flex: none;
+        padding: 10px 14px;
+      }
+
+      .toast .dismiss {
+        width: 44px;
+        padding: 0;
+      }
+
       @keyframes pulse {
         50% {
           opacity: 0.5;
@@ -255,10 +308,76 @@ export class SeApp extends LitElement {
   @state() private pendingOnly = false;
   @state() private howToOpen = false;
   @state() private notice = '';
+  @property({ attribute: false }) live: LiveConnector = connectLive;
+  @property({ type: Number }) alertMs = ALERT_MS;
+
+  @state() alert: LiveEvent | null = null;
+  @state() alertOpen = false;
+  private alertSeq = 0;
+  @state() confetti = false;
+  @state() playing = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener('hashchange', this.onHashChange);
     void this.load();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener('hashchange', this.onHashChange);
+    this.stopListening();
+  }
+
+  private connection: LiveConnection | null = null;
+  private alertTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private listen(): void {
+    this.connection ??= this.live({
+      onEvent: (event) => this.onLiveEvent(event),
+      onReconnect: () => void this.refresh(),
+    });
+  }
+
+  private stopListening(): void {
+    this.connection?.close();
+    this.connection = null;
+    clearTimeout(this.alertTimer);
+  }
+
+  private onLiveEvent(event: LiveEvent): void {
+    void this.refresh();
+    if (event.by === this.viewer) return;
+    this.alertSeq++;
+    this.alert = event;
+    this.alertOpen = true;
+    clearTimeout(this.alertTimer);
+    this.alertTimer = setTimeout(() => (this.alertOpen = false), this.alertMs);
+  }
+
+  private async refresh(): Promise<void> {
+    if (this.phase !== 'ready') return;
+    try {
+      this.accept(await this.api.progress());
+    } catch {}
+  }
+
+  private dismissAlert(): void {
+    clearTimeout(this.alertTimer);
+    this.alertOpen = false;
+  }
+
+  private async goToAlert(): Promise<void> {
+    const mission = this.alert?.mission;
+    this.dismissAlert();
+    if (mission !== undefined) await this.reveal(mission);
+  }
+
+  private onHashChange = (): void => void this.followHash();
+
+  private async followHash(): Promise<void> {
+    const target = missionFromHash(location.hash);
+    if (target !== null && this.phase === 'ready') await this.reveal(target);
   }
 
   private async transition(update: () => void): Promise<void> {
@@ -279,6 +398,8 @@ export class SeApp extends LitElement {
     try {
       const progress = await this.api.progress();
       await this.transition(() => this.accept(progress, true));
+      this.listen();
+      await this.followHash();
     } catch (error) {
       const status = (error as { status?: number }).status;
       await this.transition(() => {
@@ -295,6 +416,9 @@ export class SeApp extends LitElement {
   }
 
   private signedOut(notice = ''): void {
+    if (missionFromHash(location.hash) !== null) history.replaceState(history.state, '', withoutHash(location));
+    this.stopListening();
+    this.alertOpen = false;
     void this.transition(() => {
       this.notice = notice;
       this.phase = 'login';
@@ -313,17 +437,42 @@ export class SeApp extends LitElement {
 
   private onProgress = (e: Event): void => {
     const progress = (e as CustomEvent<Progress>).detail;
+    const before = this.progress ? sentCount(this.progress.missions) : 0;
     this.accept(progress);
+    const total = progress.missions.length;
+    if (this.viewer === 'student' && before < total && sentCount(progress.missions) === total) this.celebrate();
+  };
+
+  private onPointerDown = (): void => {
+    const missions = this.progress?.missions;
+    if (this.viewer === 'student' && missions && sentCount(missions) >= missions.length - 1) sharedSound().unlock();
+  };
+
+  private celebrate(): void {
+    if (prefersReducedMotion()) this.playing = true;
+    else this.confetti = true;
+  }
+
+  private onConfettiDone = (): void => {
+    this.confetti = false;
+    this.playing = true;
   };
 
   private onToggle = (e: Event): void => {
     const { mission, open } = (e as CustomEvent<{ mission: number; open: boolean }>).detail;
+    this.setOpen(mission, open);
+  };
+
+  private setOpen(mission: number, open: boolean): void {
     const next = new Set(this.open);
     if (open) next.add(mission);
     else next.delete(mission);
     this.open = next;
+    const hash = missionHash(mission);
+    if (open && location.hash !== hash) history.replaceState(history.state, '', hash);
+    if (!open && location.hash === hash) history.replaceState(history.state, '', withoutHash(location));
     if (open) void this.markSeen(mission);
-  };
+  }
 
   private async markSeen(mission: number): Promise<void> {
     if (this.viewer !== 'student' || !this.progress) return;
@@ -339,10 +488,16 @@ export class SeApp extends LitElement {
       this.viewer === 'teacher'
         ? (awaitingFeedback(this.progress.missions)[0] ?? null)
         : currentMission(this.progress.missions);
-    if (target === null) return;
-    this.open = new Set(this.open).add(target);
+    if (target !== null) await this.reveal(target);
+  }
+
+  private async reveal(mission: number): Promise<void> {
+    if (!this.progress) return;
+    const status = statusOf(mission, this.progress.missions);
+    if (this.pendingOnly && !isPending(status, this.viewer)) this.pendingOnly = false;
+    if (status !== 'locked') this.setOpen(mission, true);
     await this.updateComplete;
-    const el = this.renderRoot.querySelector<SeMission>(`se-mission[data-mission="${target}"]`);
+    const el = this.renderRoot.querySelector<SeMission>(`se-mission[data-mission="${mission}"]`);
     el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -392,6 +547,7 @@ export class SeApp extends LitElement {
           .filter(Boolean)
           .join(' ');
     const nextDisabled = teacher ? awaitingFeedback(missions).length === 0 : currentMission(missions) === null;
+    const finished = !teacher && left === 0;
     return html`
       <section class="panel toolbar enter" data-testid="toolbar">
         <div class="progress">
@@ -400,15 +556,28 @@ export class SeApp extends LitElement {
             <i data-testid="bar" style="--p:${sent / missions.length}"></i>
           </div>
         </div>
-        <button
-          type="button"
-          class="accent next"
-          data-testid="next"
-          ?disabled=${nextDisabled}
-          @click=${() => void this.goToNext()}
-        >
-          ${teacher ? t.nextTeacher : t.next}
-        </button>
+        ${keyed(
+          finished,
+          finished
+            ? html`<button
+                type="button"
+                class="accent next enter"
+                data-testid="play"
+                aria-label=${t.game.playLabel}
+                @click=${() => (this.playing = true)}
+              >
+                ${t.game.play}
+              </button>`
+            : html`<button
+                type="button"
+                class="accent next"
+                data-testid="next"
+                ?disabled=${nextDisabled}
+                @click=${() => void this.goToNext()}
+              >
+                ${teacher ? t.nextTeacher : t.next}
+              </button>`,
+        )}
       </section>
       <div class="subbar enter">
         ${keyed(message, html`<p class="message enter" aria-live="polite" data-testid="message">${message}</p>`)}
@@ -507,9 +676,43 @@ export class SeApp extends LitElement {
     }
   }
 
+  private toast() {
+    const alert = this.alert;
+    return html`<div
+      class="panel toast"
+      role="status"
+      aria-live="polite"
+      data-testid="toast"
+      ?data-hidden=${!this.alertOpen}
+    >
+      ${
+        alert
+          ? keyed(
+              this.alertSeq,
+              html`<p class="enter" data-testid="toast-text">
+                ${alert.type === 'submitted' ? t.live.submitted(alert.mission) : t.live.feedback(alert.mission)}
+              </p>`,
+            )
+          : nothing
+      }
+      <button type="button" class="accent" data-testid="toast-go" @click=${() => void this.goToAlert()}>
+        ${t.live.go}
+      </button>
+      <button
+        type="button"
+        class="secondary dismiss"
+        data-testid="toast-close"
+        aria-label=${t.live.closeLabel}
+        @click=${() => this.dismissAlert()}
+      >
+        ${t.live.close}
+      </button>
+    </div>`;
+  }
+
   protected override render() {
     return html`
-      <main>
+      <main @pointerdown=${this.onPointerDown}>
         <se-header viewer=${this.phase === 'ready' ? this.viewer : 'student'}></se-header>
         ${this.screen()}
         <footer>
@@ -517,6 +720,13 @@ export class SeApp extends LitElement {
           ${this.phase === 'ready' ? html`<p class="enter">${t.footerNote}</p>` : nothing}
         </footer>
       </main>
+      ${this.phase === 'ready' ? this.toast() : nothing}
+      ${this.confetti ? html`<se-confetti @confetti-done=${this.onConfettiDone}></se-confetti>` : nothing}
+      ${
+        this.playing && this.phase === 'ready'
+          ? html`<se-game @game-close=${() => (this.playing = false)}></se-game>`
+          : nothing
+      }
     `;
   }
 }

@@ -1,6 +1,6 @@
 import { isMissionIndex } from '../shared/missions.ts';
 import { canRecord, isUnlocked } from '../shared/progress.ts';
-import { LIMITS, baseType, isAudioType, type Role } from '../shared/wire.ts';
+import { LIMITS, baseType, isAudioType, type LiveEvent, type Role } from '../shared/wire.ts';
 import {
   COOKIE,
   clearedCookie,
@@ -19,6 +19,7 @@ export interface ApiContext {
   readonly store: Store;
   readonly limiter: Limiter;
   readonly ip: (req: Request) => string;
+  readonly notify: (event: LiveEvent) => void;
 }
 
 type Handler = (req: Request & { params: Record<string, string> }) => Response | Promise<Response>;
@@ -65,7 +66,7 @@ const audioResponse = (audio: Audio | null): Response =>
     : fail(404, 'no audio');
 
 export function createApi(ctx: ApiContext) {
-  const { config, store, limiter } = ctx;
+  const { config, store, limiter, notify } = ctx;
 
   const roleOf = (req: Request): Role | null =>
     verifySession(readCookie(req.headers.get('cookie'), COOKIE), config.sessionSecret);
@@ -145,6 +146,7 @@ export function createApi(ctx: ApiContext) {
         const audio = await readAudio(req);
         if (audio instanceof Response) return audio;
         store.saveSubmission(index, audio);
+        notify({ type: 'submitted', mission: index, by: role });
         return progress(role);
       }),
     },
@@ -158,6 +160,7 @@ export function createApi(ctx: ApiContext) {
         if (typeof text !== 'string') return fail(400, 'expected { text }');
         if (text.length > LIMITS.maxFeedbackChars) return fail(413, 'text too long');
         store.saveFeedbackText(index, text);
+        if (text.trim() !== '') notify({ type: 'feedback', mission: index, by: role });
         return progress(role);
       }),
     },
@@ -170,6 +173,7 @@ export function createApi(ctx: ApiContext) {
         const audio = await readAudio(req);
         if (audio instanceof Response) return audio;
         store.saveFeedbackAudio(index, audio);
+        notify({ type: 'feedback', mission: index, by: role });
         return progress(role);
       }),
       DELETE: mission('teacher', (index, role) => {

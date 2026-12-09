@@ -31,20 +31,177 @@ const dachshund = svg`
   <ellipse class="f-dog2 a-sway o-t" cx="80" cy="14" rx="5" ry="9" />
 `;
 
+export const ART = {
+  controller: svg`
+    <path class="f-primary" d="M78 44q0-12 14-12h56q14 0 14 12l8 32q3 14-9 14q-7 0-12-9l-5-7h-48l-5 7q-5 9-12 9q-12 0-9-14z" />
+    <rect class="f-cloud" x="91" y="50" width="22" height="7" rx="2" />
+    <rect class="f-cloud" x="98.5" y="42.5" width="7" height="22" rx="2" />
+    <circle class="f-sun a-blink" cx="148" cy="45" r="5" />
+    <circle class="f-red a-blink d1" cx="158" cy="54" r="5" />
+    <circle class="f-blue a-blink d2" cx="138" cy="54" r="5" />
+    <circle class="f-success a-blink d3" cx="148" cy="63" r="5" />
+    <rect class="f-ink" x="114" y="62" width="12" height="4" rx="2" />
+  `,
+  dino: svg`
+    <path class="f-primary2" d="M60 70q-30 4-46-4q20 16 50 14z" />
+    <rect class="f-primary" x="68" y="76" width="10" height="22" rx="4" />
+    <rect class="f-primary" x="88" y="76" width="10" height="22" rx="4" />
+    <ellipse class="f-primary2" cx="80" cy="66" rx="30" ry="18" />
+    <path class="f-primary2" d="M96 58q8-26 22-30h22q8 0 8 8v6q0 6-6 6h-14q-6 0-10 8l-6 10z" />
+    <path class="f-cloud" d="M128 48l3 4 3-4 3 4 3-4z" />
+    <circle class="f-ink" cx="132" cy="34" r="2.5" />
+    <rect class="f-primary" x="104" y="66" width="10" height="4" rx="2" />
+    <circle class="f-primary" cx="72" cy="56" r="4" />
+    <circle class="f-primary" cx="86" cy="52" r="3" />
+  `,
+  turtle: svg`
+    <path class="f-red a-cape o-r" d="M96 54q-30-6-44 10q20 2 44 4z" />
+    <ellipse class="f-pale" cx="100" cy="66" rx="8" ry="4" />
+    <ellipse class="f-pale" cx="146" cy="66" rx="8" ry="4" />
+    <path class="f-success" d="M92 64q4-26 32-26q28 0 32 26z" />
+    <path class="s-primary" d="M104 64l8-16h24l8 16M124 38v10" />
+    <ellipse class="f-pale" cx="166" cy="56" rx="12" ry="9" />
+    <circle class="f-cloud" cx="170" cy="53" r="3.4" />
+    <circle class="f-ink" cx="171" cy="53" r="1.7" />
+    <path class="s-primary" style="stroke-width: 2" d="M163 60q4 3 9 0" />
+    <path class="f-sun" d="M124 46l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" />
+  `,
+  clock: svg`
+    <circle class="f-red" cx="135" cy="54" r="3" />
+    <circle class="f-red" cx="151" cy="54" r="3" />
+    <circle class="f-red" cx="143" cy="64" r="10" />
+    <circle class="f-cloud" cx="143" cy="64" r="7" />
+    <path class="s-thin" d="M143 64v-5M143 64h4" />
+  `,
+  headphones: svg`
+    <path class="s-primary" d="M101 76v-14a19 19 0 0 1 38 0v14" />
+    <rect class="f-primary" x="96" y="66" width="10" height="18" rx="4" />
+    <rect class="f-primary" x="134" y="66" width="10" height="18" rx="4" />
+  `,
+  robot: svg`
+    <path class="s-ink" d="M120 24v-10" />
+    <circle class="f-red a-blink" cx="120" cy="12" r="4" />
+    <rect class="f-metal" x="100" y="24" width="40" height="28" rx="8" />
+    <g class="a-blinkeye">
+      <circle class="f-glow" cx="112" cy="38" r="5" />
+      <circle class="f-glow" cx="128" cy="38" r="5" />
+    </g>
+    <rect class="f-metal" x="84" y="58" width="10" height="24" rx="5" />
+    <rect class="f-metal a-wave o-b" x="146" y="34" width="10" height="24" rx="5" />
+    <rect class="f-metal" x="96" y="54" width="48" height="34" rx="6" />
+    <rect class="f-primary" x="108" y="62" width="24" height="12" rx="3" />
+    <circle class="f-sun a-blink d1" cx="114" cy="68" r="2.5" />
+    <circle class="f-success a-blink d3" cx="126" cy="68" r="2.5" />
+    <circle class="f-ink" cx="108" cy="90" r="6" />
+    <circle class="f-ink" cx="132" cy="90" r="6" />
+  `,
+  pufferfish: svg`
+    <path class="f-trunk" d="M98 58l-16-10v20z" />
+    <circle class="s-spikes" cx="120" cy="58" r="27" />
+    <circle class="f-sun" cx="120" cy="58" r="24" />
+    <circle class="f-cloud" cx="132" cy="50" r="6" />
+    <circle class="f-ink" cx="134" cy="50" r="3" />
+    <circle class="f-red" cx="144" cy="62" r="3" />
+  `,
+  trophy: svg`
+    <path class="s-sun" d="M100 36q-12 0-10 10q2 8 12 6M140 36q12 0 10 10q-2 8-12 6" />
+    <path class="f-sun" d="M100 30h40v14q0 20-20 20q-20 0-20-20z" />
+    <rect class="f-sun" x="116" y="64" width="8" height="12" />
+    <rect class="f-trunk" x="104" y="76" width="32" height="12" rx="2" />
+    ${star(120, 44, 'f-cloud')}
+  `,
+  chick: svg`
+    <path class="f-primary2 a-flap o-b" d="M136 60l16-14-2 18z" />
+    <ellipse class="f-success" cx="120" cy="56" rx="16" ry="14" />
+    <path class="f-sun" d="M108 46l-4-10 8 6zM132 46l4-10-8 6z" />
+    <circle class="f-ink" cx="114" cy="54" r="2.5" />
+    <circle class="f-ink" cx="126" cy="54" r="2.5" />
+    <ellipse class="f-pale" cx="120" cy="62" rx="7" ry="4" />
+  `,
+  kite: svg`
+    <path class="f-red" d="M170 12l16 18-16 22-16-22z" />
+    <path class="s-thin" d="M170 12v40M154 30h32" />
+    <path class="s-sun" d="M170 52q6 8 0 14t0 14" />
+  `,
+  bat: svg`
+    <path class="f-purple a-flap o-b" d="M120 44l-40-20 10 24z" />
+    <path class="f-purple a-flap o-b d1" d="M128 44l40-20-10 24z" />
+    <ellipse class="f-purple" cx="124" cy="46" rx="14" ry="5" />
+    <path class="f-purple" d="M136 44l16-4-14 8zM134 42l-6-10 10 8z" />
+    <circle class="f-ink" cx="138" cy="43" r="1.5" />
+  `,
+  owl: svg`
+    <ellipse class="f-trunk2" cx="120" cy="62" rx="22" ry="24" />
+    <ellipse class="f-soft" cx="120" cy="68" rx="14" ry="15" />
+    <path class="f-trunk2" d="M102 44l-4-12 12 8zM138 44l4-12-12 8z" />
+    <circle class="f-cloud" cx="111" cy="52" r="8" />
+    <circle class="f-cloud" cx="129" cy="52" r="8" />
+    <g class="a-blinkeye">
+      <circle class="f-ink" cx="111" cy="52" r="4" />
+      <circle class="f-ink" cx="129" cy="52" r="4" />
+    </g>
+    <path class="f-sun" d="M116 58h8l-4 6z" />
+    <rect class="f-sun" x="110" y="84" width="7" height="3" rx="1.5" />
+    <rect class="f-sun" x="123" y="84" width="7" height="3" rx="1.5" />
+  `,
+  drone: svg`
+    <rect class="f-metal" x="196" y="78" width="16" height="14" rx="3" />
+    <rect class="f-metal" x="198" y="68" width="12" height="10" rx="3" />
+    <circle class="f-glow" cx="204" cy="73" r="2" />
+    <circle class="f-ink" cx="204" cy="94" r="3" />
+  `,
+  hero: svg`
+    <path class="f-red a-cape o-r" d="M110 54l-40-6 10 10-12 6 42 2z" />
+    <rect class="f-blue" x="84" y="52" width="22" height="6" rx="3" />
+    <rect class="f-red" x="80" y="51" width="8" height="8" rx="2" />
+    <rect class="f-blue" x="104" y="50" width="40" height="14" rx="7" />
+    <path class="f-sun" d="M124 52l4 5-4 5-4-5z" />
+    <rect class="f-blue" x="160" y="58" width="22" height="6" rx="3" />
+    <circle class="f-skin" cx="184" cy="61" r="4" />
+    <circle class="f-skin" cx="154" cy="52" r="9" />
+    <rect class="f-ink" x="147" y="48" width="15" height="4" rx="2" />
+  `,
+  plane: svg`
+    <path class="f-cloud" d="M0 30h30l8-6h4l-4 6h10q6 0 6 3t-6 3h-48z" />
+    <path class="f-muted" d="M14 33l10 10h6l-6-10z" />
+    <circle class="f-blue" cx="36" cy="32" r="1.5" />
+    <circle class="f-blue" cx="42" cy="32" r="1.5" />
+  `,
+  ufo: svg`
+    <path class="f-glow" d="M170 30q14-18 28 0z" />
+    <ellipse class="f-metal" cx="184" cy="32" rx="26" ry="7" />
+    <circle class="f-sun a-blink" cx="168" cy="33" r="2" />
+    <circle class="f-sun a-blink d2" cx="184" cy="35" r="2" />
+    <circle class="f-sun a-blink d4" cx="200" cy="33" r="2" />
+  `,
+  frog: svg`
+    <path class="f-primary2" d="M136 92l-8 4h12zM164 92l8 4h-12z" />
+    <ellipse class="f-success" cx="150" cy="86" rx="14" ry="9" />
+    <circle class="f-success" cx="143" cy="76" r="5" />
+    <circle class="f-success" cx="157" cy="76" r="5" />
+    <circle class="f-ink" cx="143" cy="76" r="2" />
+    <circle class="f-ink" cx="157" cy="76" r="2" />
+  `,
+  alien: svg`
+    <path class="s-success" d="M100 46l-6-12M116 46l6-12" />
+    <circle class="f-sun a-blink" cx="94" cy="32" r="3" />
+    <circle class="f-sun a-blink d2" cx="122" cy="32" r="3" />
+    <rect class="f-success" x="84" y="68" width="7" height="18" rx="3.5" />
+    <rect class="f-success a-wave o-b" x="125" y="52" width="7" height="20" rx="3.5" />
+    <path class="f-success" d="M90 96q0-30 18-30q18 0 18 30z" />
+    <ellipse class="f-success" cx="108" cy="56" rx="16" ry="13" />
+    <ellipse class="f-ink" cx="102" cy="56" rx="4" ry="5" />
+    <ellipse class="f-ink" cx="114" cy="56" rx="4" ry="5" />
+  `,
+} as const;
+
 export const SCENES: readonly SVGTemplateResult[] = [
   svg`
     ${ground}
     ${heart(30, 22, 'f-red a-float')}
     ${heart(194, 30, 'f-pink a-float d3')}
     <g class="a-bob">
-      <path class="f-primary" d="M78 44q0-12 14-12h56q14 0 14 12l8 32q3 14-9 14q-7 0-12-9l-5-7h-48l-5 7q-5 9-12 9q-12 0-9-14z" />
-      <rect class="f-cloud" x="91" y="50" width="22" height="7" rx="2" />
-      <rect class="f-cloud" x="98.5" y="42.5" width="7" height="22" rx="2" />
-      <circle class="f-sun a-blink" cx="148" cy="45" r="5" />
-      <circle class="f-red a-blink d1" cx="158" cy="54" r="5" />
-      <circle class="f-blue a-blink d2" cx="138" cy="54" r="5" />
-      <circle class="f-success a-blink d3" cx="148" cy="63" r="5" />
-      <rect class="f-ink" x="114" y="62" width="12" height="4" rx="2" />
+      ${ART.controller}
     </g>
   `,
 
@@ -72,16 +229,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
       <path class="f-leaf" d="M199 52q-24-6-30 8q14-10 30-8zM199 52q24-6 30 8q-14-10-30-8zM199 52q-6-20 8-24q-6 12-8 24z" />
     </g>
     <g class="a-stomp o-b">
-      <path class="f-primary2" d="M60 70q-30 4-46-4q20 16 50 14z" />
-      <rect class="f-primary" x="68" y="76" width="10" height="22" rx="4" />
-      <rect class="f-primary" x="88" y="76" width="10" height="22" rx="4" />
-      <ellipse class="f-primary2" cx="80" cy="66" rx="30" ry="18" />
-      <path class="f-primary2" d="M96 58q8-26 22-30h22q8 0 8 8v6q0 6-6 6h-14q-6 0-10 8l-6 10z" />
-      <path class="f-cloud" d="M128 48l3 4 3-4 3 4 3-4z" />
-      <circle class="f-ink" cx="132" cy="34" r="2.5" />
-      <rect class="f-primary" x="104" y="66" width="10" height="4" rx="2" />
-      <circle class="f-primary" cx="72" cy="56" r="4" />
-      <circle class="f-primary" cx="86" cy="52" r="3" />
+      ${ART.dino}
     </g>
   `,
 
@@ -138,16 +286,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-muted a-blink" d="M24 60h28M32 72h22M28 84h18" />
     <path class="f-sun a-twinkle" d="M206 16l-10 18h8l-6 16 16-22h-8l6-12z" />
     <g class="a-float">
-      <path class="f-red a-cape o-r" d="M96 54q-30-6-44 10q20 2 44 4z" />
-      <ellipse class="f-pale" cx="100" cy="66" rx="8" ry="4" />
-      <ellipse class="f-pale" cx="146" cy="66" rx="8" ry="4" />
-      <path class="f-success" d="M92 64q4-26 32-26q28 0 32 26z" />
-      <path class="s-primary" d="M104 64l8-16h24l8 16M124 38v10" />
-      <ellipse class="f-pale" cx="166" cy="56" rx="12" ry="9" />
-      <circle class="f-cloud" cx="170" cy="53" r="3.4" />
-      <circle class="f-ink" cx="171" cy="53" r="1.7" />
-      <path class="s-primary" style="stroke-width: 2" d="M163 60q4 3 9 0" />
-      <path class="f-sun" d="M124 46l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" />
+      ${ART.turtle}
     </g>
   `,
 
@@ -184,11 +323,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <rect class="f-blue" x="52" y="68" width="68" height="14" rx="5" />
     <rect class="f-trunk" x="130" y="76" width="26" height="20" />
     <g class="a-shake o-b">
-      <circle class="f-red" cx="135" cy="54" r="3" />
-      <circle class="f-red" cx="151" cy="54" r="3" />
-      <circle class="f-red" cx="143" cy="64" r="10" />
-      <circle class="f-cloud" cx="143" cy="64" r="7" />
-      <path class="s-thin" d="M143 64v-5M143 64h4" />
+      ${ART.clock}
     </g>
   `,
 
@@ -202,9 +337,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
       <circle class="f-muted" cx="57" cy="80" r="1.5" />
     </g>
     <g class="a-bob d2">
-      <path class="s-primary" d="M101 76v-14a19 19 0 0 1 38 0v14" />
-      <rect class="f-primary" x="96" y="66" width="10" height="18" rx="4" />
-      <rect class="f-primary" x="134" y="66" width="10" height="18" rx="4" />
+      ${ART.headphones}
     </g>
     <g class="a-bob d4">
       <circle class="f-sun" cx="182" cy="70" r="14" />
@@ -219,21 +352,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <rect class="f-red" x="196" y="76" width="18" height="20" rx="3" />
     <path class="f-leaf a-sway o-b" d="M205 78q-14-14-6-30q6 12 6 30zM205 78q12-18 4-34q-8 14-4 34z" />
     <g class="a-bob">
-      <path class="s-ink" d="M120 24v-10" />
-      <circle class="f-red a-blink" cx="120" cy="12" r="4" />
-      <rect class="f-metal" x="100" y="24" width="40" height="28" rx="8" />
-      <g class="a-blinkeye">
-        <circle class="f-glow" cx="112" cy="38" r="5" />
-        <circle class="f-glow" cx="128" cy="38" r="5" />
-      </g>
-      <rect class="f-metal" x="84" y="58" width="10" height="24" rx="5" />
-      <rect class="f-metal a-wave o-b" x="146" y="34" width="10" height="24" rx="5" />
-      <rect class="f-metal" x="96" y="54" width="48" height="34" rx="6" />
-      <rect class="f-primary" x="108" y="62" width="24" height="12" rx="3" />
-      <circle class="f-sun a-blink d1" cx="114" cy="68" r="2.5" />
-      <circle class="f-success a-blink d3" cx="126" cy="68" r="2.5" />
-      <circle class="f-ink" cx="108" cy="90" r="6" />
-      <circle class="f-ink" cx="132" cy="90" r="6" />
+      ${ART.robot}
     </g>
   `,
 
@@ -261,12 +380,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="f-leaf a-sway o-b d2" d="M200 110q-10-24 2-46q-2 24 6 46z" />
     <path class="f-leaf a-sway o-b d4" d="M214 110q6-16-2-30q10 12 8 30z" />
     <g class="a-pulse">
-      <path class="f-trunk" d="M98 58l-16-10v20z" />
-      <circle class="s-spikes" cx="120" cy="58" r="27" />
-      <circle class="f-sun" cx="120" cy="58" r="24" />
-      <circle class="f-cloud" cx="132" cy="50" r="6" />
-      <circle class="f-ink" cx="134" cy="50" r="3" />
-      <circle class="f-red" cx="144" cy="62" r="3" />
+      ${ART.pufferfish}
     </g>
     <circle class="s-cloud a-steam" cx="156" cy="40" r="3" />
     <circle class="s-cloud a-steam d2" cx="162" cy="30" r="2" />
@@ -362,11 +476,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
   svg`
     ${ground}
     <g class="a-pulse o-b">
-      <path class="s-sun" d="M100 36q-12 0-10 10q2 8 12 6M140 36q12 0 10 10q-2 8-12 6" />
-      <path class="f-sun" d="M100 30h40v14q0 20-20 20q-20 0-20-20z" />
-      <rect class="f-sun" x="116" y="64" width="8" height="12" />
-      <rect class="f-trunk" x="104" y="76" width="32" height="12" rx="2" />
-      ${star(120, 44, 'f-cloud')}
+      ${ART.trophy}
     </g>
     <g class="a-sway o-t">
       <path class="f-blue" d="M180 18l8 24h8l8-24z" />
@@ -382,12 +492,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     ${grass}
     <ellipse class="f-trunk" cx="120" cy="94" rx="40" ry="8" />
     <g class="a-bob">
-      <path class="f-primary2 a-flap o-b" d="M136 60l16-14-2 18z" />
-      <ellipse class="f-success" cx="120" cy="56" rx="16" ry="14" />
-      <path class="f-sun" d="M108 46l-4-10 8 6zM132 46l4-10-8 6z" />
-      <circle class="f-ink" cx="114" cy="54" r="2.5" />
-      <circle class="f-ink" cx="126" cy="54" r="2.5" />
-      <ellipse class="f-pale" cx="120" cy="62" rx="7" ry="4" />
+      ${ART.chick}
     </g>
     <path class="f-soft" d="M96 68q0 26 24 26q24 0 24-26l-6 6-6-6-6 6-6-6-6 6-6-6-6 6z" />
     <circle class="f-pink" cx="110" cy="84" r="3" />
@@ -461,9 +566,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="s-red" d="M24 24l40 34" />
     <path class="s-thin" d="M170 54q-30 20-62 26" />
     <g class="a-float">
-      <path class="f-red" d="M170 12l16 18-16 22-16-22z" />
-      <path class="s-thin" d="M170 12v40M154 30h32" />
-      <path class="s-sun" d="M170 52q6 8 0 14t0 14" />
+      ${ART.kite}
     </g>
     <circle class="f-skin" cx="104" cy="70" r="7" />
     <rect class="f-blue" x="98" y="77" width="12" height="16" rx="4" />
@@ -510,11 +613,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <path class="f-cloud" d="M110 36l-10 12 8-2 6 4z" />
     ${ground}
     <g class="a-float">
-      <path class="f-purple a-flap o-b" d="M120 44l-40-20 10 24z" />
-      <path class="f-purple a-flap o-b d1" d="M128 44l40-20-10 24z" />
-      <ellipse class="f-purple" cx="124" cy="46" rx="14" ry="5" />
-      <path class="f-purple" d="M136 44l16-4-14 8zM134 42l-6-10 10 8z" />
-      <circle class="f-ink" cx="138" cy="43" r="1.5" />
+      ${ART.bat}
     </g>
   `,
 
@@ -523,18 +622,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <ellipse class="f-leaf" cx="36" cy="84" rx="12" ry="5" />
     <ellipse class="f-leaf" cx="206" cy="84" rx="12" ry="5" />
     <g class="a-sway o-b">
-      <ellipse class="f-trunk2" cx="120" cy="62" rx="22" ry="24" />
-      <ellipse class="f-soft" cx="120" cy="68" rx="14" ry="15" />
-      <path class="f-trunk2" d="M102 44l-4-12 12 8zM138 44l4-12-12 8z" />
-      <circle class="f-cloud" cx="111" cy="52" r="8" />
-      <circle class="f-cloud" cx="129" cy="52" r="8" />
-      <g class="a-blinkeye">
-        <circle class="f-ink" cx="111" cy="52" r="4" />
-        <circle class="f-ink" cx="129" cy="52" r="4" />
-      </g>
-      <path class="f-sun" d="M116 58h8l-4 6z" />
-      <rect class="f-sun" x="110" y="84" width="7" height="3" rx="1.5" />
-      <rect class="f-sun" x="123" y="84" width="7" height="3" rx="1.5" />
+      ${ART.owl}
     </g>
     <circle class="f-sun a-pop" cx="56" cy="34" r="8" />
     <circle class="f-blue a-pop d2" cx="184" cy="30" r="8" />
@@ -553,10 +641,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <rect class="f-glow a-blink d1" x="148" y="66" width="22" height="14" rx="2" />
     <rect class="f-sun" x="112" y="70" width="16" height="26" rx="8" />
     <g class="a-drift">
-      <rect class="f-metal" x="196" y="78" width="16" height="14" rx="3" />
-      <rect class="f-metal" x="198" y="68" width="12" height="10" rx="3" />
-      <circle class="f-glow" cx="204" cy="73" r="2" />
-      <circle class="f-ink" cx="204" cy="94" r="3" />
+      ${ART.drone}
     </g>
     <g class="a-float">
       <rect class="f-ink" x="26" y="26" width="20" height="5" rx="2" />
@@ -603,25 +688,14 @@ export const SCENES: readonly SVGTemplateResult[] = [
     </g>
     <path class="s-muted a-blink" d="M30 46h30M40 58h24M34 70h20" />
     <g class="a-float">
-      <path class="f-red a-cape o-r" d="M110 54l-40-6 10 10-12 6 42 2z" />
-      <rect class="f-blue" x="84" y="52" width="22" height="6" rx="3" />
-      <rect class="f-red" x="80" y="51" width="8" height="8" rx="2" />
-      <rect class="f-blue" x="104" y="50" width="40" height="14" rx="7" />
-      <path class="f-sun" d="M124 52l4 5-4 5-4-5z" />
-      <rect class="f-blue" x="160" y="58" width="22" height="6" rx="3" />
-      <circle class="f-skin" cx="184" cy="61" r="4" />
-      <circle class="f-skin" cx="154" cy="52" r="9" />
-      <rect class="f-ink" x="147" y="48" width="15" height="4" rx="2" />
+      ${ART.hero}
     </g>
   `,
 
   svg`
     <circle class="f-sun a-pulse" cx="210" cy="20" r="11" />
     <g class="a-cross">
-      <path class="f-cloud" d="M0 30h30l8-6h4l-4 6h10q6 0 6 3t-6 3h-48z" />
-      <path class="f-muted" d="M14 33l10 10h6l-6-10z" />
-      <circle class="f-blue" cx="36" cy="32" r="1.5" />
-      <circle class="f-blue" cx="42" cy="32" r="1.5" />
+      ${ART.plane}
     </g>
     <rect class="f-water" x="0" y="78" width="240" height="14" />
     <rect class="f-sand" x="0" y="92" width="240" height="28" />
@@ -653,21 +727,9 @@ export const SCENES: readonly SVGTemplateResult[] = [
     <rect class="f-purple" x="0" y="96" width="240" height="24" />
     <path class="f-beam a-blink" d="M174 38h20l18 58h-56z" />
     <g class="a-bob">
-      <path class="f-glow" d="M170 30q14-18 28 0z" />
-      <ellipse class="f-metal" cx="184" cy="32" rx="26" ry="7" />
-      <circle class="f-sun a-blink" cx="168" cy="33" r="2" />
-      <circle class="f-sun a-blink d2" cx="184" cy="35" r="2" />
-      <circle class="f-sun a-blink d4" cx="200" cy="33" r="2" />
+      ${ART.ufo}
     </g>
-    <path class="s-success" d="M100 46l-6-12M116 46l6-12" />
-    <circle class="f-sun a-blink" cx="94" cy="32" r="3" />
-    <circle class="f-sun a-blink d2" cx="122" cy="32" r="3" />
-    <rect class="f-success" x="84" y="68" width="7" height="18" rx="3.5" />
-    <rect class="f-success a-wave o-b" x="125" y="52" width="7" height="20" rx="3.5" />
-    <path class="f-success" d="M90 96q0-30 18-30q18 0 18 30z" />
-    <ellipse class="f-success" cx="108" cy="56" rx="16" ry="13" />
-    <ellipse class="f-ink" cx="102" cy="56" rx="4" ry="5" />
-    <ellipse class="f-ink" cx="114" cy="56" rx="4" ry="5" />
+    ${ART.alien}
     <g class="a-pop">
       <rect class="f-cloud" x="36" y="14" width="40" height="22" rx="8" />
       <path class="f-cloud" d="M64 34l8 10-14-10z" />
@@ -723,12 +785,7 @@ export const SCENES: readonly SVGTemplateResult[] = [
       <path class="s-ink" d="M77 78l-4 14M83 78l5 14M74 64l-8-8M86 64l8-8" />
     </g>
     <g class="a-bounce d2">
-      <path class="f-primary2" d="M136 92l-8 4h12zM164 92l8 4h-12z" />
-      <ellipse class="f-success" cx="150" cy="86" rx="14" ry="9" />
-      <circle class="f-success" cx="143" cy="76" r="5" />
-      <circle class="f-success" cx="157" cy="76" r="5" />
-      <circle class="f-ink" cx="143" cy="76" r="2" />
-      <circle class="f-ink" cx="157" cy="76" r="2" />
+      ${ART.frog}
     </g>
     ${sparkle(116, 40, 'f-sun a-twinkle')}
   `,

@@ -47,3 +47,31 @@ export const AUDIO_TYPES: readonly string[] = ['audio/webm', 'audio/ogg', 'audio
 export const baseType = (contentType: string): string => (contentType.split(';')[0] ?? '').trim().toLowerCase();
 
 export const isAudioType = (contentType: string): boolean => AUDIO_TYPES.includes(baseType(contentType));
+
+export const LIVE_PATH = '/api/events';
+
+export type LiveKind = 'submitted' | 'feedback';
+
+export interface LiveEvent {
+  readonly type: LiveKind;
+  readonly mission: number;
+  readonly by: Role;
+}
+
+const LIVE_KINDS: readonly string[] = ['submitted', 'feedback'];
+
+export function parseLiveEvent(data: unknown): LiveEvent | null {
+  if (typeof data !== 'string') return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== 'object') return null;
+  const { type, mission, by } = value as Record<string, unknown>;
+  if (typeof type !== 'string' || !LIVE_KINDS.includes(type)) return null;
+  if (typeof mission !== 'number' || !Number.isInteger(mission) || mission < 0) return null;
+  if (by !== 'student' && by !== 'teacher') return null;
+  return { type: type as LiveKind, mission, by };
+}
