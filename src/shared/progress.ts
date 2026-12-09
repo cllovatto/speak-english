@@ -1,5 +1,5 @@
 import { MISSION_COUNT, PER_WEEK, WEEK_COUNT } from './missions.ts';
-import type { MissionState } from './wire.ts';
+import type { LiveEvent, MissionState, Role } from './wire.ts';
 
 export type Status = 'locked' | 'open' | 'sent' | 'reviewed';
 
@@ -49,3 +49,21 @@ export const unseenFeedback = (missions: readonly MissionState[]): number[] =>
   missions.flatMap((m, i) => (hasFeedback(m) && m.feedback?.seenAt == null ? [i] : []));
 
 export const percent = (missions: readonly Sent[]): number => Math.round((sentCount(missions) / MISSION_COUNT) * 100);
+
+export function changesBy(other: Role, before: readonly MissionState[], after: readonly MissionState[]): LiveEvent[] {
+  const found: { at: string; event: LiveEvent }[] = [];
+  after.forEach((m, mission) => {
+    const old = before[mission];
+    if (other === 'student') {
+      const sent = m.submission?.sentAt;
+      if (sent && sent !== old?.submission?.sentAt)
+        found.push({ at: sent, event: { type: 'submitted', mission, by: other } });
+      return;
+    }
+    const f = m.feedback;
+    if (f && hasFeedback(m) && f.seenAt === null && f.updatedAt !== old?.feedback?.updatedAt) {
+      found.push({ at: f.updatedAt, event: { type: 'feedback', mission, by: other } });
+    }
+  });
+  return found.sort((a, b) => a.at.localeCompare(b.at)).map((f) => f.event);
+}

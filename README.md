@@ -71,11 +71,27 @@ anchor in the address bar does the same without a reload.
 
 **Live updates.** Every signed-in page keeps a websocket open to `/api/events` (Bun's own,
 no library). When the student sends an audio, or the teacher saves a comment that isn't empty
-or a spoken reply, the server tells every open page. Each one refreshes its progress, and the
-other person also gets a notice at the bottom of the screen with **Ver desafio**, which opens
-that mission. The notice closes by itself after 12 seconds. Drafts, empty comments and "seen"
-marks tell nobody. Only a signed-in page from the same host can connect. A dropped connection
-retries after 1, 2, 5, 10, then every 30 seconds, and catches up when it is back.
+or a spoken reply, the server tells every open page, and each one reloads its progress. The
+notice at the bottom of the screen, with **Ver desafio** to open that mission, comes from
+comparing the progress before and after: whatever the other person changed since the page
+last looked. So a message that got lost still shows up the next time the page looks, which
+happens:
+
+- on every message, from either person;
+- when the connection comes back after a drop (retries after 1, 2, 5, 10, then every 30 s);
+- when the tab becomes visible again or the network returns, which also checks the line;
+- every 60 seconds while the tab is visible.
+
+The page pings every 25 seconds and the server answers. A line that has been quiet for 45
+seconds, or doesn't answer within 5 seconds of coming back to the tab, is dropped and
+reopened at once: phones and sleeping laptops often leave a socket that looks open but is
+dead. The notice closes by itself after 12 seconds. Drafts, empty comments and "seen" marks
+tell nobody. Only a signed-in page from the same host can connect.
+
+The server writes one JSON line to stdout for every connection (`live.open`, `live.close`
+with its close code and how long it lasted), every refusal (`live.refused`) and every
+broadcast (`live.publish`, with `delivered`: how many pages were listening). `docker logs`
+shows whether a change found anyone to tell.
 
 **Storage.** SQLite through `bun:sqlite`, in WAL mode. Audio is stored as blobs, with the
 type the browser recorded (WebM/Opus on Chrome and Firefox, MP4/AAC on Safari). Migrations are

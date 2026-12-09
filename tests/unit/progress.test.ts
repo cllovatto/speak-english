@@ -4,6 +4,7 @@ import { MISSION_COUNT } from '../../src/shared/missions.ts';
 import {
   awaitingFeedback,
   canRecord,
+  changesBy,
   currentMission,
   hasFeedback,
   isUnlocked,
@@ -111,5 +112,62 @@ describe('counts', () => {
     });
     expect(awaitingFeedback(p)).toEqual([2]);
     expect(unseenFeedback(p)).toEqual([1]);
+  });
+});
+
+describe('what the other person changed', () => {
+  const sub = (sentAt: string) => ({ mime: 'audio/webm', durationMs: 1000, sentAt });
+  const fb = (updatedAt: string, over: Partial<FeedbackInfo> = {}): FeedbackInfo => ({
+    text: 'Good',
+    audio: null,
+    updatedAt,
+    seenAt: null,
+    ...over,
+  });
+  const state = (mission: number, over: Partial<MissionState> = {}): MissionState => ({
+    mission,
+    draft: '',
+    submission: null,
+    feedback: null,
+    ...over,
+  });
+
+  test('the teacher learns of new and replaced recordings, oldest first', () => {
+    const before = [state(0, { submission: sub('2026-01-01T10:00:00Z') }), state(1), state(2)];
+    const after = [
+      state(0, { submission: sub('2026-01-02T10:00:00Z') }),
+      state(1, { submission: sub('2026-01-01T12:00:00Z') }),
+      state(2),
+    ];
+    expect(changesBy('student', before, after)).toEqual([
+      { type: 'submitted', mission: 1, by: 'student' },
+      { type: 'submitted', mission: 0, by: 'student' },
+    ]);
+    expect(changesBy('student', after, after)).toEqual([]);
+  });
+
+  test('the student learns of new or edited feedback not seen yet', () => {
+    const s = sub('2026-01-01T10:00:00Z');
+    const before = [state(0, { submission: s }), state(1, { submission: s, feedback: fb('2026-01-02T00:00:00Z') })];
+    const after = [
+      state(0, { submission: s, feedback: fb('2026-01-03T00:00:00Z') }),
+      state(1, { submission: s, feedback: fb('2026-01-04T00:00:00Z') }),
+    ];
+    expect(changesBy('teacher', before, after)).toEqual([
+      { type: 'feedback', mission: 0, by: 'teacher' },
+      { type: 'feedback', mission: 1, by: 'teacher' },
+    ]);
+  });
+
+  test('empty feedback, feedback already seen, and the student’s own changes say nothing', () => {
+    const s = sub('2026-01-01T10:00:00Z');
+    const before = [state(0, { submission: s }), state(1, { submission: s, feedback: fb('2026-01-02T00:00:00Z') })];
+    const after = [
+      state(0, { submission: s, feedback: fb('2026-01-03T00:00:00Z', { text: '  ' }) }),
+      state(1, { submission: s, feedback: fb('2026-01-05T00:00:00Z', { seenAt: '2026-01-04T00:00:00Z' }) }),
+    ];
+    expect(changesBy('teacher', before, after)).toEqual([]);
+    const sent = [state(0, { submission: sub('2026-01-09T00:00:00Z') })];
+    expect(changesBy('teacher', [state(0)], sent)).toEqual([]);
   });
 });

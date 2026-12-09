@@ -49,6 +49,8 @@ export const baseType = (contentType: string): string => (contentType.split(';')
 export const isAudioType = (contentType: string): boolean => AUDIO_TYPES.includes(baseType(contentType));
 
 export const LIVE_PATH = '/api/events';
+export const LIVE_PING = 'ping';
+export const LIVE_PONG = 'pong';
 
 export type LiveKind = 'submitted' | 'feedback';
 

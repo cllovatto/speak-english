@@ -5,6 +5,7 @@ import { keyed } from 'lit/directives/keyed.js';
 import { MISSIONS, PER_WEEK, WEEK_COUNT } from '../../shared/missions.ts';
 import {
   awaitingFeedback,
+  changesBy,
   currentMission,
   percent,
   sentCount,
@@ -30,6 +31,7 @@ import type { SeMission } from './mission.ts';
 type Phase = 'loading' | 'login' | 'ready' | 'error';
 
 export const ALERT_MS = 12_000;
+export const POLL_MS = 60_000;
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
@@ -310,6 +312,7 @@ export class SeApp extends LitElement {
   @state() private notice = '';
   @property({ attribute: false }) live: LiveConnector = connectLive;
   @property({ type: Number }) alertMs = ALERT_MS;
+  @property({ type: Number }) pollMs = POLL_MS;
 
   @state() alert: LiveEvent | null = null;
   @state() alertOpen = false;
@@ -331,23 +334,27 @@ export class SeApp extends LitElement {
 
   private connection: LiveConnection | null = null;
   private alertTimer: ReturnType<typeof setTimeout> | undefined;
+  private poll: ReturnType<typeof setInterval> | undefined;
 
   private listen(): void {
     this.connection ??= this.live({
-      onEvent: (event) => this.onLiveEvent(event),
-      onReconnect: () => void this.refresh(),
+      onEvent: () => void this.refresh(),
+      onCatchUp: () => void this.refresh(),
     });
+    this.poll ??= setInterval(() => {
+      if (document.visibilityState === 'visible') void this.refresh();
+    }, this.pollMs);
   }
 
   private stopListening(): void {
     this.connection?.close();
     this.connection = null;
+    clearInterval(this.poll);
+    this.poll = undefined;
     clearTimeout(this.alertTimer);
   }
 
-  private onLiveEvent(event: LiveEvent): void {
-    void this.refresh();
-    if (event.by === this.viewer) return;
+  private announce(event: LiveEvent): void {
     this.alertSeq++;
     this.alert = event;
     this.alertOpen = true;
@@ -409,10 +416,15 @@ export class SeApp extends LitElement {
   }
 
   private accept(progress: Progress, first = false): void {
+    const before = first ? null : this.progress;
     this.progress = progress;
     this.viewer = progress.role;
     this.phase = 'ready';
     if (first) this.howToOpen = progress.role === 'student' && sentCount(progress.missions) === 0;
+    if (!before || before.role !== progress.role) return;
+    const other: Role = progress.role === 'student' ? 'teacher' : 'student';
+    const latest = changesBy(other, before.missions, progress.missions).at(-1);
+    if (latest) this.announce(latest);
   }
 
   private signedOut(notice = ''): void {

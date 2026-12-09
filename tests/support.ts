@@ -18,6 +18,7 @@ export interface TestApp {
   readonly url: string;
   readonly config: Config;
   readonly db: ReturnType<typeof openDatabase>;
+  readonly logs: { event: string; fields: Record<string, unknown> }[];
   stop(): void;
 }
 
@@ -29,11 +30,19 @@ export function startApp(options: { production?: boolean; distDir?: string } = {
   const config = { ...parseConfig(FILE, env), dbPath: join(dir, 'test.sqlite') };
   const db = openDatabase(config.dbPath);
   migrate(db);
-  const server = createServer({ config, db, port: 0, ...(options.distDir ? { distDir: options.distDir } : {}) });
+  const logs: TestApp['logs'] = [];
+  const server = createServer({
+    config,
+    db,
+    port: 0,
+    log: (event, fields = {}) => logs.push({ event, fields }),
+    ...(options.distDir ? { distDir: options.distDir } : {}),
+  });
   return {
     url: server.url.href.replace(/\/$/, ''),
     config,
     db,
+    logs,
     stop: () => {
       void server.stop(true);
       db.close();

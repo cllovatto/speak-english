@@ -1,11 +1,12 @@
 import type { Database } from 'bun:sqlite';
 import { resolve } from 'node:path';
 
-import { LIMITS, LIVE_PATH, type LiveEvent, type Role } from '../shared/wire.ts';
+import { LIMITS, LIVE_PATH, LIVE_PING, LIVE_PONG, type LiveEvent, type Role } from '../shared/wire.ts';
 import { createApi, fail } from './api.ts';
 import { COOKIE, createLimiter, readCookie, verifySession } from './auth.ts';
 import type { Config } from './config.ts';
 import { securityHeaders, withHeaders } from './headers.ts';
+import { stdoutLogger, type Logger } from './log.ts';
 import { createStore } from './store.ts';
 
 const ROOT = resolve(import.meta.dir, '../..');
@@ -15,6 +16,7 @@ const LIVE_IDLE_SECONDS = 60;
 
 interface LiveData {
   readonly role: Role;
+  readonly openedAt: number;
 }
 
 const sameHost = (req: Request): boolean => {
@@ -32,6 +34,7 @@ export interface ServerOptions {
   readonly db: Database;
   readonly port?: number;
   readonly distDir?: string;
+  readonly log?: Logger;
 }
 
 export function createServer(options: ServerOptions) {
@@ -58,6 +61,7 @@ export function createServer(options: ServerOptions) {
 
   const page = file(resolve(publicDir, 'index.html'), 'text/html; charset=utf-8', 'public, no-cache, no-transform');
 
+  const log = options.log ?? stdoutLogger;
   let server: Bun.Server<LiveData> | undefined;
   const api = createApi({
     config,
@@ -65,15 +69,24 @@ export function createServer(options: ServerOptions) {
     limiter: createLimiter(config.maxAttemptsPerMinute),
     ip: (req) => server?.requestIP(req)?.address ?? 'unknown',
     notify: (event: LiveEvent) => {
-      server?.publish(LIVE_TOPIC, JSON.stringify(event));
+      if (!server) return;
+      const delivered = server.subscriberCount(LIVE_TOPIC);
+      server.publish(LIVE_TOPIC, JSON.stringify(event));
+      log('live.publish', { type: event.type, mission: event.mission, by: event.by, delivered });
     },
   });
 
   const live = (req: Request, srv: Bun.Server<LiveData>): Response | undefined => {
     const role = verifySession(readCookie(req.headers.get('cookie'), COOKIE), config.sessionSecret);
-    if (!role) return withHeaders(fail(401, 'not signed in'), headers);
-    if (!sameHost(req)) return withHeaders(fail(403, 'wrong origin'), headers);
-    if (srv.upgrade(req, { data: { role } })) return undefined;
+    if (!role) {
+      log('live.refused', { reason: 'not signed in' });
+      return withHeaders(fail(401, 'not signed in'), headers);
+    }
+    if (!sameHost(req)) {
+      log('live.refused', { reason: 'wrong origin', role });
+      return withHeaders(fail(403, 'wrong origin'), headers);
+    }
+    if (srv.upgrade(req, { data: { role, openedAt: Date.now() } })) return undefined;
     return withHeaders(fail(426, 'expected a websocket'), headers);
   };
 
@@ -110,8 +123,19 @@ export function createServer(options: ServerOptions) {
       idleTimeout: LIVE_IDLE_SECONDS,
       open: (ws) => {
         ws.subscribe(LIVE_TOPIC);
+        log('live.open', { role: ws.data.role, listeners: server?.subscriberCount(LIVE_TOPIC) ?? 0 });
       },
-      message: () => {},
+      message: (ws, message) => {
+        if (message === LIVE_PING) ws.send(LIVE_PONG);
+      },
+      close: (ws, code) => {
+        log('live.close', {
+          role: ws.data.role,
+          code,
+          seconds: Math.round((Date.now() - ws.data.openedAt) / 1000),
+          listeners: server?.subscriberCount(LIVE_TOPIC) ?? 0,
+        });
+      },
     },
     error: (error) => {
       console.error(error);

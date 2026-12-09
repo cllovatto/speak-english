@@ -5,6 +5,7 @@ import { isPending, type SeApp } from '../../src/client/components/app.ts';
 import type { SeMission } from '../../src/client/components/mission.ts';
 import { t } from '../../src/shared/strings.ts';
 import {
+  SUBMISSION,
   $,
   $$,
   fakeApi,
@@ -346,6 +347,8 @@ describe('live updates', () => {
   });
 
   const calls = (api: FakeApi, method: string): number => api.calls.filter((c) => c.method === method).length;
+  const shown = (el: SeApp): boolean => !$(el, '[data-testid="toast"]')!.hasAttribute('data-hidden');
+  const ping = { type: 'submitted', mission: 0, by: 'student' } as const;
 
   test('connect once signed in, and not before', async () => {
     const api = fakeApi(progress('student', 2));
@@ -364,24 +367,24 @@ describe('live updates', () => {
     const api = fakeApi(progress('teacher', 3));
     const live = fakeLive();
     const el = await app(api, live);
-    const before = calls(api, 'progress');
-    const toast = $(el, '[data-testid="toast"]')!;
-    expect(toast.hasAttribute('data-hidden')).toBe(true);
-    live.handlers!.onEvent({ type: 'submitted', mission: 2, by: 'student' });
+    expect(shown(el)).toBe(false);
+    api.next = progress('teacher', 4);
+    live.handlers!.onEvent({ type: 'submitted', mission: 3, by: 'student' });
     await settled(el);
-    expect(calls(api, 'progress')).toBe(before + 1);
-    expect(toast.hasAttribute('data-hidden')).toBe(false);
-    expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.submitted(2));
+    expect(shown(el)).toBe(true);
+    expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.submitted(3));
     $<HTMLButtonElement>(el, '[data-testid="toast-go"]')!.click();
     await settled(el);
-    expect(missionEl(el, 2).open).toBe(true);
-    expect(location.hash).toBe('#mission-3');
-    expect(toast.hasAttribute('data-hidden')).toBe(true);
+    expect(missionEl(el, 3).open).toBe(true);
+    expect(location.hash).toBe('#mission-4');
+    expect(shown(el)).toBe(false);
   });
 
   test('the student hears about feedback', async () => {
+    const api = fakeApi(progress('student', 3));
     const live = fakeLive();
-    const el = await app(fakeApi(progress('student', 3)), live);
+    const el = await app(api, live);
+    api.next = progress('student', 3, { 1: { feedback: feedback() } });
     live.handlers!.onEvent({ type: 'feedback', mission: 1, by: 'teacher' });
     await settled(el);
     expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.feedback(1));
@@ -392,57 +395,87 @@ describe('live updates', () => {
     const live = fakeLive();
     const el = await app(api, live);
     const before = calls(api, 'progress');
+    api.next = progress('student', 4);
     live.handlers!.onEvent({ type: 'submitted', mission: 3, by: 'student' });
     await settled(el);
     expect(calls(api, 'progress')).toBe(before + 1);
-    expect($(el, '[data-testid="toast"]')!.hasAttribute('data-hidden')).toBe(true);
+    expect(missionEl(el, 3).status).toBe('sent');
+    expect(shown(el)).toBe(false);
   });
 
-  test('the notice can be closed, and closes by itself', async () => {
+  test('a message that never arrived is announced when the page catches up', async () => {
+    const api = fakeApi(progress('teacher', 3));
     const live = fakeLive();
-    const el = await app(fakeApi(progress('teacher', 3)), live);
-    live.handlers!.onEvent({ type: 'submitted', mission: 0, by: 'student' });
+    const el = await app(api, live);
+    api.next = progress('teacher', 5);
+    live.handlers!.onCatchUp();
     await settled(el);
-    $<HTMLButtonElement>(el, '[data-testid="toast-close"]')!.click();
-    await settled(el);
-    expect($(el, '[data-testid="toast"]')!.hasAttribute('data-hidden')).toBe(true);
-    expect($(el, '[data-testid="toast-close"]')!.getAttribute('aria-label')).toBe(t.live.closeLabel);
-    el.alertMs = 20;
-    live.handlers!.onEvent({ type: 'submitted', mission: 1, by: 'student' });
-    await settled(el);
-    expect($(el, '[data-testid="toast"]')!.hasAttribute('data-hidden')).toBe(false);
-    await Bun.sleep(40);
-    await settled(el);
-    expect($(el, '[data-testid="toast"]')!.hasAttribute('data-hidden')).toBe(true);
-  });
-
-  test('a newer event replaces the notice', async () => {
-    const live = fakeLive();
-    const el = await app(fakeApi(progress('teacher', 5)), live);
-    live.handlers!.onEvent({ type: 'submitted', mission: 0, by: 'student' });
-    live.handlers!.onEvent({ type: 'submitted', mission: 4, by: 'student' });
-    await settled(el);
+    expect(shown(el)).toBe(true);
     expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.submitted(4));
   });
 
-  test('coming back after a drop catches up', async () => {
+  test('a regular check finds changes even with no message at all', async () => {
     const api = fakeApi(progress('student', 3));
     const live = fakeLive();
-    const el = await app(api, live);
-    const before = calls(api, 'progress');
-    live.handlers!.onReconnect();
+    const el = mount<SeApp>('se-app', { api, live: live.connect, pollMs: 20 });
     await settled(el);
-    expect(calls(api, 'progress')).toBe(before + 1);
+    api.next = progress('student', 3, { 2: { feedback: feedback() } });
+    await Bun.sleep(60);
+    await settled(el);
+    expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.feedback(2));
   });
 
-  test('signing out hangs up and hides the notice', async () => {
+  test('the notice can be closed, and closes by itself', async () => {
+    const api = fakeApi(progress('teacher', 2));
     const live = fakeLive();
-    const el = await app(fakeApi(progress('teacher', 3)), live);
-    live.handlers!.onEvent({ type: 'submitted', mission: 0, by: 'student' });
+    const el = await app(api, live);
+    api.next = progress('teacher', 3);
+    live.handlers!.onEvent(ping);
+    await settled(el);
+    $<HTMLButtonElement>(el, '[data-testid="toast-close"]')!.click();
+    await settled(el);
+    expect(shown(el)).toBe(false);
+    expect($(el, '[data-testid="toast-close"]')!.getAttribute('aria-label')).toBe(t.live.closeLabel);
+    el.alertMs = 20;
+    api.next = progress('teacher', 4);
+    live.handlers!.onEvent(ping);
+    await settled(el);
+    expect(shown(el)).toBe(true);
+    await Bun.sleep(40);
+    await settled(el);
+    expect(shown(el)).toBe(false);
+  });
+
+  test('when several things changed, the newest is shown', async () => {
+    const api = fakeApi(progress('teacher', 3));
+    const live = fakeLive();
+    const el = await app(api, live);
+    api.next = progress('teacher', 5, { 3: { submission: { ...SUBMISSION, sentAt: '2026-12-09T00:00:00.000Z' } } });
+    live.handlers!.onEvent(ping);
+    await settled(el);
+    expect(text($(el, '[data-testid="toast-text"]'))).toBe(t.live.submitted(3));
+  });
+
+  test('nothing new, no notice', async () => {
+    const api = fakeApi(progress('teacher', 3));
+    const live = fakeLive();
+    const el = await app(api, live);
+    live.handlers!.onEvent(ping);
+    await settled(el);
+    expect(shown(el)).toBe(false);
+  });
+
+  test('signing out hangs up, stops checking and hides the notice', async () => {
+    const api = fakeApi(progress('teacher', 3));
+    const live = fakeLive();
+    const el = mount<SeApp>('se-app', { api, live: live.connect, pollMs: 20 });
     await settled(el);
     $<HTMLButtonElement>(el, '[data-testid="logout"]')!.click();
     await settled(el);
     expect(live.closed).toBe(1);
+    const after = calls(api, 'progress');
+    await Bun.sleep(60);
+    expect(calls(api, 'progress')).toBe(after);
     expect($(el, '[data-testid="toast"]')).toBeNull();
   });
 });

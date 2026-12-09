@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import { LIVE_PATH, parseLiveEvent, type LiveEvent } from '../../src/shared/wire.ts';
+import { LIVE_PATH, LIVE_PING, LIVE_PONG, parseLiveEvent, type LiveEvent } from '../../src/shared/wire.ts';
 import { PINS, fakeAudio, startApp, type TestApp } from '../support.ts';
 
 let app: TestApp;
@@ -140,5 +140,46 @@ describe('live updates', () => {
     await quiet();
     expect(t.events).toEqual([]);
     t.close();
+  });
+});
+
+describe('keeping the line alive, and the logs', () => {
+  test('a ping gets a pong', async () => {
+    const cookie = await cookieFor(PINS.student);
+    const ws = new WebSocket(`${app.url.replace('http', 'ws')}${LIVE_PATH}`, {
+      headers: { cookie, origin: app.url },
+    } as unknown as string[]);
+    await new Promise((resolve) => ws.addEventListener('open', resolve));
+    const reply = new Promise<unknown>((resolve) => ws.addEventListener('message', (m) => resolve(m.data)));
+    ws.send(LIVE_PING);
+    expect(await reply).toBe(LIVE_PONG);
+    ws.close();
+  });
+
+  test('each connection, refusal and broadcast is one log line, with how many were listening', async () => {
+    await quiet();
+    app.logs.length = 0;
+    const student = await cookieFor(PINS.student);
+    const teacher = await cookieFor(PINS.teacher);
+    await upgrade({ 'Sec-WebSocket-Key': 'dGhlIHNhbXBsZSBub25jZQ==' });
+    const t = await listen(teacher);
+    expect((await sendAudio(student, 2)).status).toBe(200);
+    await t.next();
+    t.close();
+    await quiet();
+    const events = app.logs.map((l) => l.event);
+    expect(events).toEqual(['live.refused', 'live.open', 'live.publish', 'live.close']);
+    expect(app.logs[0]!.fields).toEqual({ reason: 'not signed in' });
+    expect(app.logs[1]!.fields).toEqual({ role: 'teacher', listeners: 1 });
+    expect(app.logs[2]!.fields).toEqual({ type: 'submitted', mission: 2, by: 'student', delivered: 1 });
+    expect(app.logs[3]!.fields).toMatchObject({ role: 'teacher', listeners: 0 });
+    expect(JSON.stringify(app.logs)).not.toContain(student.split('=')[1]!);
+  });
+
+  test('a broadcast with nobody listening says so', async () => {
+    app.logs.length = 0;
+    const student = await cookieFor(PINS.student);
+    expect((await sendAudio(student, 3)).status).toBe(200);
+    expect(app.logs.find((l) => l.event === 'live.publish')!.fields['delivered']).toBe(0);
   });
 });
